@@ -1,0 +1,4340 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFDF8">
+  <meta name="description" content="CheerMe（チアミー）— 褒められて、応援されて、ちょっと元気になる場所">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>CheerMe — 褒められて、応援されて、ちょっと元気になる場所</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/app-icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-icon-192.png">
+  <style>
+    :root {
+      --bg: #FFFDF8;
+      --bg-outer: #F6EFE2;
+      --surface: #FFFFFF;
+      --surface-soft: #FBF5EA;
+      --surface-warm: #F6ECE0;
+      --surface-blush: #FDF0F3;
+      --accent: #F4A7B9;
+      --accent-hover: #EC94A9;
+      --accent-deep: #D9728C;
+      --accent-text: #C45B76;
+      --text: #4A4038;
+      --text-sub: #887B70;
+      --text-muted: #B0A398;
+      --border: rgba(74, 64, 56, 0.08);
+      --border-strong: rgba(74, 64, 56, 0.14);
+      --shadow-card: 0 6px 24px rgba(74, 64, 56, 0.055), 0 1px 3px rgba(74, 64, 56, 0.03);
+      --shadow-soft: 0 3px 12px rgba(74, 64, 56, 0.05);
+      --shadow-fab: 0 8px 22px rgba(236, 148, 169, 0.48), 0 2px 6px rgba(74, 64, 56, 0.08);
+      --radius-card: 22px;
+      --radius-media: 16px;
+      --radius-btn: 16px;
+      --radius-pill: 999px;
+      --nav-height: 66px;
+      --header-height: 60px;
+      --max-width: 480px;
+      --font-sans: "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-outer);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      min-height: 100dvh;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    img, video {
+      display: block;
+      max-width: 100%;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* App Shell */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: var(--max-width);
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg);
+      box-shadow: 0 0 48px rgba(74, 64, 56, 0.06);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Fullscreen states (Unsupported / Welcome) */
+    .fullscreen-state {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 0%, #FFF7F9 0%, var(--bg) 55%);
+    }
+
+    .welcome-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border-radius: 26px;
+      padding: 32px 24px 28px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border);
+    }
+
+    .welcome-app-icon {
+      width: 84px;
+      height: 84px;
+      border-radius: 22px;
+      margin: 0 auto 16px;
+      box-shadow: 0 10px 26px rgba(244, 167, 185, 0.28);
+    }
+
+    .welcome-title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--text);
+    }
+
+    .welcome-subtitle {
+      margin: 6px 0 20px;
+      font-size: 13.5px;
+      color: var(--text-sub);
+      line-height: 1.65;
+    }
+
+    .welcome-chars {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin: 0 auto 22px;
+    }
+
+    .welcome-chars img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2.5px solid var(--surface);
+      box-shadow: 0 3px 10px rgba(74, 64, 56, 0.09);
+      background: var(--surface-soft);
+      object-fit: cover;
+    }
+
+    .welcome-points {
+      text-align: left;
+      background: var(--surface-soft);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .welcome-point {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      line-height: 1.5;
+    }
+
+    .welcome-point-dot {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--surface-blush);
+      color: var(--accent-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      margin-top: 1px;
+    }
+
+    .unsupported-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: var(--surface-blush);
+      color: var(--accent-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 18px;
+    }
+
+    .unsupported-msg {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.7;
+      color: var(--text);
+    }
+
+    .unsupported-sub {
+      margin: 12px 0 0;
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.6;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 20px;
+      border-radius: var(--radius-btn);
+      font-size: 15px;
+      font-weight: 700;
+      transition: transform 0.14s ease, background-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.975);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #F6B2C2 0%, #EE94A9 100%);
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(238, 148, 169, 0.36);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #F2A5B8 0%, #E7879E 100%);
+    }
+
+    .btn-soft {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-soft:hover:not(:disabled) {
+      background: var(--surface-warm);
+    }
+
+    .btn-blush {
+      background: var(--surface-blush);
+      color: var(--accent-text);
+    }
+
+    .btn-blush:hover:not(:disabled) {
+      background: #FBE4EA;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-sm {
+      padding: 9px 15px;
+      font-size: 13.5px;
+      border-radius: 13px;
+    }
+
+    /* Top Header */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: calc(var(--header-height) + env(safe-area-inset-top, 0px));
+      padding: env(safe-area-inset-top, 0px) 16px 0;
+      background: rgba(255, 253, 248, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(74, 64, 56, 0.08);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .bell-btn {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.14s ease, background-color 0.16s ease;
+    }
+
+    .bell-btn:hover {
+      background: var(--surface-blush);
+      color: var(--accent-text);
+    }
+
+    .bell-btn:active {
+      transform: scale(0.94);
+    }
+
+    .bell-badge {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-deep);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--bg);
+      font-variant-numeric: tabular-nums;
+      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Main Scroll Area */
+    .main-content {
+      flex: 1;
+      padding: 14px 14px calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 88px);
+    }
+
+    /* Permission Banner */
+    .perm-banner {
+      background: var(--surface);
+      border: 1px solid rgba(244, 167, 185, 0.45);
+      border-radius: 20px;
+      padding: 15px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .perm-banner-info {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .perm-banner-icon {
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: var(--surface-blush);
+      color: var(--accent-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .perm-banner-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .perm-banner-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    /* Timeline Feed */
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .post-card {
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      animation: fadeUp 0.26s ease both;
+    }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 11px;
+      gap: 10px;
+    }
+
+    .post-author {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      overflow: hidden;
+      background: var(--surface-blush);
+      color: var(--accent-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      border: 2px solid var(--surface-soft);
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-sm {
+      width: 32px;
+      height: 32px;
+      font-size: 13px;
+    }
+
+    .avatar-lg {
+      width: 68px;
+      height: 68px;
+      font-size: 26px;
+      border-width: 3px;
+      border-color: var(--surface);
+      box-shadow: 0 4px 14px rgba(74, 64, 56, 0.1);
+    }
+
+    .post-author-meta {
+      min-width: 0;
+    }
+
+    .post-author-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .post-time {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 1px;
+    }
+
+    /* Post Media */
+    .post-media-wrap {
+      width: 100%;
+      background: var(--surface-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .post-media-img {
+      width: 100%;
+      max-height: 480px;
+      object-fit: cover;
+      background: var(--surface-soft);
+    }
+
+    .post-media-video {
+      width: 100%;
+      max-height: 480px;
+      background: #2B241F;
+    }
+
+    .media-placeholder {
+      width: 100%;
+      min-height: 210px;
+      padding: 28px 20px;
+      background: linear-gradient(180deg, var(--surface-soft) 0%, #F7EFE2 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      color: var(--text-sub);
+    }
+
+    .media-placeholder-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-deep);
+    }
+
+    .media-placeholder-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .media-placeholder-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      max-width: 280px;
+      word-break: break-all;
+    }
+
+    /* Post Body */
+    .post-body {
+      padding: 13px 16px 6px;
+    }
+
+    .post-caption {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.68;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .post-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-soft);
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 600;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tag-pill:hover {
+      background: var(--surface-blush);
+      color: var(--accent-text);
+    }
+
+    /* Post Reactions */
+    .post-stats {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 10px 16px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stat-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-heart {
+      color: var(--accent-deep);
+    }
+
+    /* Comments Section */
+    .comments-section {
+      padding: 12px 14px 14px;
+      background: #FFFEFC;
+    }
+
+    .comments-waiting {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      color: var(--text-sub);
+      font-size: 12.5px;
+    }
+
+    .comments-expand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent-text);
+      padding: 4px 8px 8px;
+      border-radius: 10px;
+      transition: background-color 0.15s ease;
+    }
+
+    .comments-expand-btn:hover {
+      background: var(--surface-blush);
+    }
+
+    .comment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .comment-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 11px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      transition: background-color 0.2s ease;
+    }
+
+    .comment-item.is-new {
+      background: var(--surface-blush);
+    }
+
+    .comment-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .comment-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 2px;
+    }
+
+    .comment-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .comment-time {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .comment-new-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-deep);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .comment-text {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.58;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .comment-like-btn {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: transform 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .comment-like-btn:hover {
+      background: rgba(244, 167, 185, 0.18);
+      color: var(--accent-deep);
+    }
+
+    .comment-like-btn.liked {
+      color: var(--accent-deep);
+      animation: heartBounce 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Empty State & Sample Preview */
+    .empty-hero {
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      padding: 28px 22px 24px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .empty-hero-chars {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .empty-hero-chars img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid var(--surface);
+      box-shadow: 0 3px 8px rgba(74, 64, 56, 0.08);
+    }
+
+    .empty-hero h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .empty-hero p {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      color: var(--text-sub);
+      line-height: 1.6;
+    }
+
+    .sample-card {
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      border: 1.5px dashed rgba(244, 167, 185, 0.65);
+      padding: 16px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .sample-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-blush);
+      color: var(--accent-text);
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .sample-caption {
+      font-size: 13.5px;
+      color: var(--text-sub);
+      margin: 0 0 12px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+    }
+
+    /* Album View */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .sort-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .sort-toggle:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .chip-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 0 12px;
+      scrollbar-width: none;
+    }
+
+    .chip-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      flex-shrink: 0;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      transition: all 0.15s ease;
+    }
+
+    .filter-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(244, 167, 185, 0.35);
+    }
+
+    .album-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .album-tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 0;
+      transition: transform 0.14s ease, box-shadow 0.16s ease;
+    }
+
+    .album-tile:hover {
+      box-shadow: 0 6px 16px rgba(74, 64, 56, 0.1);
+    }
+
+    .album-tile:active {
+      transform: scale(0.96);
+    }
+
+    .album-tile img,
+    .album-tile video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .album-tile-loading {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .album-badge-video {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: rgba(74, 64, 56, 0.72);
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .album-badge-tagged {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--accent-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(74, 64, 56, 0.14);
+    }
+
+    .album-empty {
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+      font-size: 13.5px;
+    }
+
+    /* Profile View */
+    .profile-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      padding: 20px 18px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border);
+    }
+
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .profile-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .profile-summary-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .profile-summary-stats {
+      display: flex;
+      gap: 12px;
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .field-group {
+      margin-bottom: 15px;
+    }
+
+    .field-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 7px;
+    }
+
+    .text-input,
+    .text-area {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 15px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg);
+      font-size: 14.5px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+
+    .text-input:focus,
+    .text-area:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(244, 167, 185, 0.22);
+    }
+
+    .text-area {
+      resize: vertical;
+      min-height: 92px;
+      line-height: 1.6;
+    }
+
+    .icon-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .icon-choice {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 10px 6px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 2px solid transparent;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      transition: all 0.15s ease;
+    }
+
+    .icon-choice.selected {
+      background: var(--surface-blush);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .icon-choice-preview {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--accent-text);
+      box-shadow: 0 2px 6px rgba(74, 64, 56, 0.08);
+    }
+
+    .icon-choice-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Regular Characters List */
+    .char-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .char-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+    }
+
+    .char-row img {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 2px solid var(--surface);
+      box-shadow: 0 2px 8px rgba(74, 64, 56, 0.08);
+    }
+
+    .char-row-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .char-row-motif {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      color: var(--text-sub);
+    }
+
+    .char-row-desc {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      margin-top: 2px;
+      line-height: 1.45;
+    }
+
+    /* Folder Settings Box */
+    .folder-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      margin-bottom: 12px;
+    }
+
+    .folder-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .folder-status {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .about-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .about-row img {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+    }
+
+    .about-privacy {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      line-height: 1.6;
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin: 0;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: var(--max-width);
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
+      padding: 6px 14px calc(6px + env(safe-area-inset-bottom, 0px));
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      z-index: 35;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border-radius: 16px;
+      color: var(--text-sub);
+      font-size: 11px;
+      font-weight: 700;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .nav-btn.active {
+      background: var(--surface-blush);
+      color: var(--accent-text);
+    }
+
+    /* Floating Action Button */
+    .fab-wrap {
+      position: fixed;
+      bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 16px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: var(--max-width);
+      padding: 0 18px;
+      pointer-events: none;
+      display: flex;
+      justify-content: flex-end;
+      z-index: 32;
+    }
+
+    .fab-btn {
+      pointer-events: auto;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #F7B5C5 0%, #EB8EA4 100%);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-fab);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease;
+    }
+
+    .fab-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+    }
+
+    .fab-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* Modals & Sheets */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(74, 64, 56, 0.34);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: var(--max-width);
+      max-height: 92dvh;
+      background: var(--bg);
+      border-radius: 26px 26px 0 0;
+      box-shadow: 0 -8px 36px rgba(74, 64, 56, 0.14);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .sheet-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--surface-soft);
+      color: var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sheet-close:hover {
+      background: var(--surface-warm);
+      color: var(--text);
+    }
+
+    .sheet-body {
+      padding: 18px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* Composer Specific */
+    .composer-sources {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .source-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 18px 12px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow-soft);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 800;
+      transition: all 0.15s ease;
+    }
+
+    .source-btn:hover {
+      border-color: var(--accent);
+      background: var(--surface-blush);
+      color: var(--accent-text);
+    }
+
+    .source-btn-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      background: var(--surface-blush);
+      color: var(--accent-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .composer-preview-box {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .composer-preview-box img,
+    .composer-preview-box video {
+      width: 100%;
+      max-height: 290px;
+      object-fit: contain;
+      background: var(--surface-soft);
+    }
+
+    .composer-preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .composer-filename {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .composer-error {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #FFF0F0;
+      border: 1px solid #F2B8C0;
+      color: #A63C4E;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      line-height: 1.55;
+    }
+
+    /* Tag Editor */
+    .tag-editor {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 15px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg);
+      align-items: center;
+    }
+
+    .tag-editor:focus-within {
+      border-color: var(--accent);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(244, 167, 185, 0.22);
+    }
+
+    .tag-chip-edit {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-blush);
+      color: var(--accent-text);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .tag-chip-remove {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-text);
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .tag-inline-input {
+      flex: 1;
+      min-width: 110px;
+      border: none;
+      background: transparent;
+      outline: none;
+      padding: 4px;
+      font-size: 14px;
+    }
+
+    .tag-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tag-suggest-btn {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .tag-suggest-btn:hover {
+      background: var(--surface-blush);
+      color: var(--accent-text);
+    }
+
+    /* Notification Sheet */
+    .notif-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .notif-item {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 12px 13px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: background-color 0.15s ease;
+    }
+
+    .notif-item:hover {
+      background: var(--surface-soft);
+    }
+
+    .notif-item.unread {
+      background: var(--surface-blush);
+      border-color: rgba(244, 167, 185, 0.45);
+    }
+
+    .notif-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .notif-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .notif-text {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .notif-post-ref {
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 22px);
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      width: max-content;
+      max-width: calc(min(100vw, var(--max-width)) - 36px);
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      background: rgba(74, 64, 56, 0.92);
+      color: #FFFDF8;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(74, 64, 56, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 100;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(28px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.4); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes heartBounce {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.32); }
+      65% { transform: scale(0.92); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Unsupported Browser Screen -->
+    <section id="unsupportedView" class="fullscreen-state hidden" aria-live="polite">
+      <div class="welcome-card">
+        <div class="unsupported-icon" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            <line x1="9" y1="14" x2="15" y2="14"></line>
+          </svg>
+        </div>
+        <p class="unsupported-msg">このブラウザではフォルダを開けません。Android／PCのChromeで開いてください</p>
+        <p class="unsupported-sub">CheerMeは写真や動画を外部に送信せず、端末のフォルダを直接参照して表示します。</p>
+      </div>
+    </section>
+
+    <!-- First-Launch Welcome Screen -->
+    <section id="welcomeView" class="fullscreen-state hidden">
+      <div class="welcome-card">
+        <img src="./icons/app-icon-192.png" alt="CheerMe アプリアイコン" class="welcome-app-icon">
+        <h1 class="welcome-title">CheerMe</h1>
+        <p class="welcome-subtitle">褒められて、応援されて、ちょっと元気になる場所</p>
+
+        <div class="welcome-chars" aria-hidden="true">
+          <img src="./icons/haru.png" alt="">
+          <img src="./icons/yuki.png" alt="">
+          <img src="./icons/ren.png" alt="">
+          <img src="./icons/mina.png" alt="">
+          <img src="./icons/sora.png" alt="">
+          <img src="./icons/coco.png" alt="">
+        </div>
+
+        <div class="welcome-points">
+          <div class="welcome-point">
+            <span class="welcome-point-dot" aria-hidden="true">♥</span>
+            <span>投稿すると、常連の6人が時間差でやさしいコメントを届けてくれます。</span>
+          </div>
+          <div class="welcome-point">
+            <span class="welcome-point-dot" aria-hidden="true">★</span>
+            <span>写真や動画は端末のフォルダに残したまま参照。外部サーバーへ一切送信しません。</span>
+          </div>
+        </div>
+
+        <button id="welcomePickBtn" type="button" class="btn btn-primary btn-block">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+          </svg>
+          フォルダを選ぶ
+        </button>
+      </div>
+    </section>
+
+    <!-- Main App Container -->
+    <div id="mainApp" class="hidden">
+      <header class="top-bar">
+        <div class="brand">
+          <img src="./icons/app-icon-192.png" alt="" class="brand-icon">
+          <h1 class="brand-title">CheerMe</h1>
+        </div>
+        <button id="notifBellBtn" type="button" class="bell-btn" aria-label="通知を見る">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span id="notifBadge" class="bell-badge hidden">0</span>
+        </button>
+      </header>
+
+      <main class="main-content">
+        <!-- Folder Permission Banner (shown when handle exists but permission != granted) -->
+        <div id="permBanner" class="perm-banner hidden">
+          <div class="perm-banner-info">
+            <div class="perm-banner-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="perm-banner-title">写真・動画を表示しよう</div>
+              <div id="permBannerFolder" class="perm-banner-sub">フォルダへのアクセスを許可してください</div>
+            </div>
+          </div>
+          <button id="openFolderBtn" type="button" class="btn btn-primary btn-sm">フォルダを開く</button>
+        </div>
+
+        <!-- Tab 1: Home Timeline -->
+        <section id="tabHome" aria-label="ホーム"></section>
+
+        <!-- Tab 2: Album -->
+        <section id="tabAlbum" class="hidden" aria-label="アルバム"></section>
+
+        <!-- Tab 3: Profile / Settings -->
+        <section id="tabProfile" class="hidden" aria-label="プロフィールと設定"></section>
+      </main>
+
+      <!-- Floating Compose Button -->
+      <div id="fabWrap" class="fab-wrap">
+        <button id="fabComposeBtn" type="button" class="fab-btn" aria-label="新しく投稿する">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Bottom Navigation -->
+      <nav class="bottom-nav" aria-label="メインナビゲーション">
+        <button id="navHome" type="button" class="nav-btn active" data-tab="home">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+          </svg>
+          <span>ホーム</span>
+        </button>
+        <button id="navAlbum" type="button" class="nav-btn" data-tab="album">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <path d="M21 15l-5-5L5 21"></path>
+          </svg>
+          <span>アルバム</span>
+        </button>
+        <button id="navProfile" type="button" class="nav-btn" data-tab="profile">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>プロフィール</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Composer Sheet -->
+    <div id="composerOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="composerTitle">
+      <div class="sheet">
+        <div class="sheet-header">
+          <h2 id="composerTitle" class="sheet-title">あたらしく投稿する</h2>
+          <button id="composerCloseBtn" type="button" class="sheet-close" aria-label="閉じる">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div id="composerBody" class="sheet-body">
+          <div id="composerError" class="composer-error hidden"></div>
+
+          <!-- Source Picker (when no file selected or switching) -->
+          <div id="composerSourceStep">
+            <div class="composer-sources">
+              <button id="btnPickFromFolder" type="button" class="source-btn">
+                <span class="source-btn-icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <path d="M21 15l-5-5L5 21"></path>
+                  </svg>
+                </span>
+                <span>フォルダから選ぶ</span>
+              </button>
+              <button id="btnCaptureCamera" type="button" class="source-btn">
+                <span class="source-btn-icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                    <circle cx="12" cy="13" r="4"></circle>
+                  </svg>
+                </span>
+                <span>カメラで撮る</span>
+              </button>
+            </div>
+            <input id="cameraInput" type="file" accept="image/*,video/*" capture="environment" class="hidden">
+          </div>
+
+          <!-- Folder Grid Picker inside Composer -->
+          <div id="composerFolderPicker" class="hidden">
+            <div class="section-head">
+              <span class="section-title" style="font-size: 14.5px;">フォルダから選ぶ</span>
+              <button id="composerPickerBackBtn" type="button" class="btn btn-soft btn-sm">戻る</button>
+            </div>
+            <div id="composerPickerGrid"></div>
+          </div>
+
+          <!-- Form Step -->
+          <div id="composerFormStep">
+            <div id="composerPreviewWrap" class="composer-preview-box hidden">
+              <div id="composerPreviewMedia"></div>
+              <div class="composer-preview-bar">
+                <span id="composerFileName" class="composer-filename"></span>
+                <button id="composerChangeMediaBtn" type="button" class="btn btn-blush btn-sm" style="padding: 5px 11px; font-size: 12px;">選び直す</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="composerCaption" class="field-label">本文</label>
+              <textarea id="composerCaption" class="text-area" placeholder="今日のひとことを残そう…（空欄でもOK）" maxlength="1000"></textarea>
+            </div>
+
+            <div class="field-group">
+              <label for="composerTagInput" class="field-label">タグ（任意・カンマやEnterで追加）</label>
+              <div id="composerTagEditor" class="tag-editor">
+                <input id="composerTagInput" type="text" class="tag-inline-input" placeholder="例: カフェ, 猫, 散歩">
+              </div>
+              <div id="composerTagSuggestions" class="tag-suggestions"></div>
+            </div>
+
+            <button id="composerSubmitBtn" type="button" class="btn btn-primary btn-block" disabled>投稿する</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notification Sheet -->
+    <div id="notifOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="notifTitle">
+      <div class="sheet">
+        <div class="sheet-header">
+          <h2 id="notifTitle" class="sheet-title">とどいたコメント</h2>
+          <button id="notifCloseBtn" type="button" class="sheet-close" aria-label="閉じる">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div id="notifBody" class="sheet-body"></div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+       * 1. Static App Data (Characters & 180 Verbatim Comments)
+       * ===================================================================== */
+      const APP_VERSION = '1.0.0';
+      const DB_NAME = 'cheerme';
+      const DB_VERSION = 1;
+
+      const CHARACTERS = [
+        {
+          id: 'haru',
+          name: 'ハル',
+          motif: '犬',
+          intro: '明るく短い一言で、いちばん早く駆けつけてくれる元気な常連さん。',
+          icon: './icons/haru.png'
+        },
+        {
+          id: 'yuki',
+          name: 'ユキ',
+          motif: '羊',
+          intro: '丁寧で共感たっぷり。落ち着いた言葉でそっと寄り添ってくれます。',
+          icon: './icons/yuki.png'
+        },
+        {
+          id: 'ren',
+          name: 'レン',
+          motif: 'フクロウ',
+          intro: '写真好き。光の入り方や構図など、いいところを具体的に褒めてくれます。',
+          icon: './icons/ren.png'
+        },
+        {
+          id: 'mina',
+          name: 'ミナ',
+          motif: 'ハムスター',
+          intro: '食とカフェ担当。おいしいごはんやスイーツの投稿で特に元気になります。',
+          icon: './icons/mina.png'
+        },
+        {
+          id: 'sora',
+          name: 'ソラ',
+          motif: '青い小鳥',
+          intro: '風景・お出かけ担当。「ここどこですか？」と楽しそうに話しかけてくれます。',
+          icon: './icons/sora.png'
+        },
+        {
+          id: 'coco',
+          name: 'ココ',
+          motif: '白猫',
+          intro: '動物担当。猫や犬の投稿に「かわいい…」と静かに溶けながら癒やされます。',
+          icon: './icons/coco.png'
+        }
+      ];
+
+      const CHAR_MAP = Object.fromEntries(CHARACTERS.map((c) => [c.id, c]));
+
+      const COMMENTS = {
+        haru: {
+          general: [
+            'いいね！もう押した！',
+            'きたきた、これ待ってたやつ！',
+            '最高。今日いちばんの投稿',
+            'すごい！見られてよかった！',
+            'ナイス！その調子！'
+          ],
+          food: [
+            'おいしそう！！食べたい！',
+            'うわ、それ絶対うまいやつ！',
+            'ごはんの写真はいつも大歓迎！',
+            'よだれ出る…！',
+            '一口ください！（気持ちだけ）'
+          ],
+          animal: [
+            'かわいい！！優勝！',
+            'なにその可愛さ！反則！',
+            '癒やし度MAX！',
+            'いい子すぎる…！',
+            'ずっと見てたい！'
+          ],
+          scenery: [
+            'うわー！いい景色！元気出た！',
+            'きれい！行ってみたい！',
+            '空がすごい！当たりの日だね！',
+            'その場所、最高じゃん！',
+            'いい旅してる！うらやましい！'
+          ],
+          cafe: [
+            'おしゃれ！居心地よさそう！',
+            'そのスイーツ、気になる！',
+            'カフェ時間、満喫してるね！',
+            '写真からいい匂いしそう！',
+            'ゆっくりできてよかったね！'
+          ],
+          daily: [
+            'そういう日、大事！',
+            'おつかれさま！いい一日だね！',
+            '分かる、その感じ好き！',
+            '今日もいいことあったね！',
+            'その一コマ、残して正解！'
+          ]
+        },
+        yuki: {
+          general: [
+            '素敵な写真ですね。なんだかほっとしました',
+            '今日もお疲れさまです。いい一日だったようで何よりです',
+            '見ているこちらまで穏やかな気持ちになりました',
+            '丁寧に残されているのが伝わってきます',
+            'いつも投稿を楽しみにしています'
+          ],
+          food: [
+            'おいしそうですね。丁寧に作られた感じが伝わります',
+            '温かいごはんは、それだけでご褒美ですよね',
+            'ほっとする色合いですね。体にも優しそうです',
+            'ゆっくり味わえたみたいで良かったです',
+            '見ているだけでお腹も心も満たされます'
+          ],
+          animal: [
+            'かわいいですね…。表情がとても穏やかです',
+            '見ていると自然と笑顔になりますね',
+            '大事にされているのが伝わってきます',
+            'その仕草、ずっと見ていられますね',
+            '今日も平和な姿を見せてくれてありがとうございます'
+          ],
+          scenery: [
+            '静かな空気まで伝わってくるようです',
+            'いいお天気に恵まれましたね。景色がよく映えています',
+            'こういう場所で深呼吸すると、気持ちが整いそうですね',
+            '季節の色がきれいですね',
+            '素敵な場所を見つけましたね。教えてくれて嬉しいです'
+          ],
+          cafe: [
+            'ゆっくりできたみたいで良かったです。こういう時間、大事ですよね',
+            '落ち着いた雰囲気のお店ですね。写真から伝わります',
+            'おいしいものと静かな時間、最高の組み合わせですね',
+            'その席、特等席だったのではないですか',
+            'また行きたくなるようなお店ですね'
+          ],
+          daily: [
+            'その気持ち、すごく分かります。小さなことでも残しておくと後で嬉しくなりますよね',
+            '何気ない一日が一番の宝物だったりしますよね',
+            'お疲れさまでした。今日はゆっくり休んでくださいね',
+            'そういう小さな幸せに気づけるの、素敵だと思います',
+            '明日もいい日になりますように'
+          ]
+        },
+        ren: {
+          general: [
+            '光の入り方がきれいですね。撮った時間帯の選び方が上手いと思います',
+            '主役が真ん中すぎない構図が、かえって目を引きますね',
+            '色のバランスが落ち着いていて、見ていて気持ちがいいです',
+            '一枚の中に物語がありますね。つい見入ってしまいました',
+            '何気なく撮っているようで、実は計算されている一枚だと思います'
+          ],
+          food: [
+            '湯気まで写っていて、温度感が伝わってきます。構図も安定してますね',
+            'お皿の余白の使い方が上手くて、料理が引き立っています',
+            '照り具合の写り方が見事です。おいしさが目で分かります',
+            '寄りすぎず引きすぎず、ちょうどいい距離感ですね',
+            '色味が自然で、食欲をそそる写りだと思います'
+          ],
+          animal: [
+            '目線の先まで想像できる写真です。シャッターのタイミングが見事',
+            '毛並みの質感まで伝わってきますね。ピントがぴったりです',
+            'その一瞬を逃さなかったの、すごいです',
+            '背景がすっきりしていて、主役が際立っていますね',
+            '表情の一番いいところで切っていますね。分かってるなあ'
+          ],
+          scenery: [
+            '手前と奥の奥行きがあって、見ていて気持ちのいい一枚です',
+            '空の割合が大胆で、開放感がありますね',
+            '光と影のコントラストがきれいです。行った時間帯が正解でしたね',
+            '目線が自然に奥へ誘われる構図だと思います',
+            'その場所の空気の透明感まで写っていますね'
+          ],
+          cafe: [
+            '窓からの光が柔らかくて、お店の雰囲気がよく出ています',
+            'カップとスイーツの配置、写真として完成されていますね',
+            '木の質感と色味が落ち着きます。いいお店選びです',
+            '手前にぼかしが入っていて、奥の席への想像が膨らみます',
+            '静かな時間が流れていそうな一枚ですね'
+          ],
+          daily: [
+            '何気ない場面をちゃんと切り取れるの、地味にすごいことです',
+            '生活感があるのに散らかって見えない、絶妙な切り取りですね',
+            'その瞬間を選んだセンスがいいと思います',
+            '光が日常を少しだけ特別に見せていますね',
+            '後で見返したときに一番効いてくるのは、こういう写真です'
+          ]
+        },
+        mina: {
+          general: [
+            'わあ…！なんだか元気が出てきました！',
+            'いい投稿は、おやつみたいに心に効きますね',
+            '見られてよかったです。今日のご褒美が増えました',
+            'ほっぺが落ちそう…じゃなくて、頬がゆるみました',
+            '次の投稿も楽しみにしてます…！'
+          ],
+          food: [
+            'わあ…！これは絶対おいしいやつです…！',
+            'ほっぺに詰めたいくらいおいしそう',
+            '見てたらお腹すいてきました…！責任とってください（ほめてます）',
+            'その一皿、夢に出てきそうです…',
+            'ごはんの写真を残す人、絶対に幸せ者だと思います'
+          ],
+          animal: [
+            'かわいい…！ほっぺに詰められないのが残念です（大事にしたいだけです）',
+            'もふもふ具合が最高ですね…！',
+            'その丸さ、見ていて安心します…',
+            '頬がゆるむとはこのことです',
+            '癒やしの貯金がたまりました…！'
+          ],
+          scenery: [
+            'お出かけ先のおいしいもの情報も待ってます…！',
+            'いい景色ですね。お弁当持って行きたくなります',
+            'ピクニック日和ってこういう日ですね、きっと',
+            'その場所、近くのごはん屋さんも気になります…！',
+            '景色をおかずにごはんが進みそうな場所です'
+          ],
+          cafe: [
+            'ここのスイーツ、見た目も完璧すぎませんか…？',
+            'そのケーキ、ほっぺに詰める自信があります…！',
+            'カフェのはしごをしたくなる写真ですね',
+            '飲み物とスイーツの組み合わせ、分かってるなあ…！',
+            '次に行ったら何を頼むか、今から迷っておきます'
+          ],
+          daily: [
+            'がんばった日のごはんって、いつもの倍おいしく感じますよね',
+            '小さなご褒美、大事です…！分かります',
+            'おやつ休憩は正義です。ええ、正義です',
+            '今日も一日お疲れさまでした。何か温かいものでもどうぞ',
+            'そういう何気ない日が、あとで一番恋しくなりますよね'
+          ]
+        },
+        sora: {
+          general: [
+            'この写真、見てると外に出たくなります',
+            'なんだかいい風が吹いてきそうな一枚ですね',
+            '今日の空模様とぴったりな投稿、ありがとうございます',
+            '見ているだけで気分が軽くなりました',
+            'その瞬間に出会えたの、ラッキーでしたね'
+          ],
+          food: [
+            'おいしそう！それ、どこで食べられるんですか？',
+            'その組み合わせ、思いつきませんでした。真似したいです',
+            '食べた後の空もきれいだったんじゃないですか？',
+            '一口目の感想、ぜひ聞かせてください',
+            '今度近くに行ったら寄ってみたいです'
+          ],
+          animal: [
+            'かわいい…！名前はなんていうんですか？',
+            'その子、今日はどんな一日だったんでしょうね',
+            '見ていると一緒に日向ぼっこしたくなります',
+            'また会いに行くんですか？うらやましいです',
+            'その表情、どんな気持ちのときの顔なんでしょう'
+          ],
+          scenery: [
+            'きれい…！ここ、どこですか？行ってみたいです',
+            '空の色がすごいですね。今日は当たりの日でしたね',
+            '楽しそうな場所！次はどこに行くんですか？',
+            'その道の先、どうなっているのか気になります',
+            '季節でまた表情が変わりそうな場所ですね'
+          ],
+          cafe: [
+            'そのお店、窓からの景色も良さそうですね',
+            'テラス席があるなら、風の日に行ってみたいです',
+            'そこで何を頼んだんですか？気になります',
+            'お店までの道のりも楽しそうな場所ですね',
+            '次は晴れの日と雨の日、どっちに行きたいですか？'
+          ],
+          daily: [
+            'そういう小さなお出かけ、いいなあ。気分転換になりますよね',
+            '今日はどんな風の吹く一日でしたか？',
+            'その後の予定も楽しみですね',
+            '小さな寄り道って、後から思い出すと大体名場面なんですよね',
+            '明日はどこに飛んでいくんですか？（気持ちだけでも）'
+          ]
+        },
+        coco: {
+          general: [
+            'ふふ、って笑顔になる投稿ですね',
+            'なんだか癒やされました。いい写真…',
+            '静かに、でも確実に元気をもらいました',
+            '見られてよかったです。それだけです',
+            '今日の終わりにちょうどいい投稿…'
+          ],
+          food: [
+            'おいしそう…。温かいものは正義です',
+            'その色合い、見ているだけで落ち着きます',
+            'ゆっくり味わえたなら何よりです…',
+            '猫舌なので、少し冷めるのを待つ派です（羨ましいだけです）',
+            'いい匂いまで想像できてしまいます…'
+          ],
+          animal: [
+            'かわいい…。もうずっと見ていられます…',
+            'その表情はずるいです。優勝です',
+            '今日も平和な世界がここにありました。ありがとうございます',
+            '…言葉が出ません。可愛すぎて',
+            'その寝顔（仕草）を見守れる距離感が、ちょうどいいですね…'
+          ],
+          scenery: [
+            '静かでいい場所…。日向ぼっこが捗りそうです',
+            'その景色、しばらく眺めていたいです…',
+            '風の音まで聞こえてきそうな写真ですね',
+            'いい場所を見つけるのが上手ですね…',
+            '今度は夕方の顔も見てみたいです'
+          ],
+          cafe: [
+            '静かなお店…。隅の席で丸くなれそうです',
+            'そのスイーツ、眺めてから食べる派にはたまりません…',
+            '温かい飲み物の湯気って、見ているだけでほっとします',
+            '落ち着く場所を知っているの、素敵です',
+            'また行きたくなる理由が、写真から伝わります…'
+          ],
+          daily: [
+            '何気ない日こそ、残しておく価値があります…',
+            'お疲れさまでした。今日はもう、丸くなって休みましょう',
+            'その小さな出来事が、実は一番大事だったりします…',
+            'ふふ、いい一日だったのが伝わります',
+            '明日も穏やかでありますように…'
+          ]
+        }
+      };
+
+      // Category detection rules (exact priority: cafe -> animal -> food -> scenery -> daily)
+      const CATEGORY_RULES = [
+        { category: 'cafe', keywords: ['カフェ', 'コーヒー', 'ケーキ', 'スイーツ', '喫茶', 'お茶', 'ラテ'] },
+        { category: 'animal', keywords: ['猫', 'ねこ', '犬', 'いぬ', '鳥', 'ペット', '動物', 'もふもふ'] },
+        { category: 'food', keywords: ['ごはん', 'ランチ', 'ディナー', '朝ごはん', '晩ごはん', '夜ごはん', '料理', '手作り', 'お弁当', '食べ', 'うまい', 'おいしい', '美味しい'] },
+        { category: 'scenery', keywords: ['空', '山', '海', '川', '公園', '散歩', '旅行', 'お出かけ', 'ドライブ', '景色', '夕日', '朝日', '花', '紅葉', '桜'] },
+        { category: 'daily', keywords: ['仕事', '勉強', '日常', '今日', '疲れ', '休み', '家', '部屋'] }
+      ];
+
+      const CATEGORY_LEAD = {
+        food: 'mina',
+        cafe: 'mina',
+        animal: 'coco',
+        scenery: 'sora',
+        daily: 'yuki',
+        general: 'haru'
+      };
+
+      const IMAGE_EXTS = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'avif', 'heic', 'heif', 'svg']);
+      const VIDEO_EXTS = new Set(['mp4', 'webm', 'mov', 'm4v', '3gp', 'ogv', 'mkv']);
+
+      /* =====================================================================
+       * 2. IndexedDB Layer (database: 'cheerme', stores: 'settings', 'posts')
+       * ===================================================================== */
+      let dbPromise = null;
+
+      function openDB() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (event) => {
+            const db = event.target.result;
+            if (!db.objectStoreNames.contains('settings')) {
+              db.createObjectStore('settings', { keyPath: 'key' });
+            }
+            if (!db.objectStoreNames.contains('posts')) {
+              const postStore = db.createObjectStore('posts', { keyPath: 'id' });
+              postStore.createIndex('createdAt', 'createdAt', { unique: false });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        return dbPromise;
+      }
+
+      async function getSettings() {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('settings', 'readonly');
+          const req = tx.objectStore('settings').get('main');
+          req.onsuccess = () => {
+            const saved = req.result;
+            resolve(saved || {
+              key: 'main',
+              dirHandle: null,
+              profile: { name: 'わたし', iconCharId: null, bio: '' },
+              lastSeenAt: Date.now()
+            });
+          };
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveSettings(settings) {
+        const db = await openDB();
+        const record = { ...settings, key: 'main' };
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('settings', 'readwrite');
+          tx.objectStore('settings').put(record);
+          tx.oncomplete = () => resolve(record);
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function getAllPosts() {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('posts', 'readonly');
+          const req = tx.objectStore('posts').getAll();
+          req.onsuccess = () => {
+            const list = req.result || [];
+            list.sort((a, b) => b.createdAt - a.createdAt);
+            resolve(list);
+          };
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function savePost(post) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('posts', 'readwrite');
+          tx.objectStore('posts').put(post);
+          tx.oncomplete = () => resolve(post);
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function savePostsBulk(posts) {
+        if (!posts.length) return;
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('posts', 'readwrite');
+          const store = tx.objectStore('posts');
+          for (const post of posts) {
+            store.put(post);
+          }
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      /* =====================================================================
+       * 3. App State & Object URL Management
+       * ===================================================================== */
+      const state = {
+        settings: null,
+        posts: [],
+        folderPerm: 'prompt', // 'granted' | 'prompt' | 'denied'
+        activeTab: 'home',
+        expandedPostIds: new Set(),
+        albumFilterTag: null,
+        albumSortDesc: true,
+        albumFiles: [],
+        albumLoading: false,
+        deliveryTimerId: null,
+        // Object URL registries
+        timelineUrls: new Map(), // fileName -> objectUrl
+        albumUrls: new Set(),
+        pickerUrls: new Set(),
+        // Composer state
+        composer: {
+          open: false,
+          selectedFileName: null,
+          selectedMediaType: null,
+          previewUrl: null,
+          tags: [],
+          inPicker: false
+        }
+      };
+
+      function revokeTimelineUrls() {
+        for (const url of state.timelineUrls.values()) {
+          URL.revokeObjectURL(url);
+        }
+        state.timelineUrls.clear();
+      }
+
+      function revokeAlbumUrls() {
+        for (const url of state.albumUrls) {
+          URL.revokeObjectURL(url);
+        }
+        state.albumUrls.clear();
+      }
+
+      function revokePickerUrls() {
+        for (const url of state.pickerUrls) {
+          URL.revokeObjectURL(url);
+        }
+        state.pickerUrls.clear();
+      }
+
+      function revokeComposerPreviewUrl() {
+        if (state.composer.previewUrl) {
+          URL.revokeObjectURL(state.composer.previewUrl);
+          state.composer.previewUrl = null;
+        }
+      }
+
+      /* =====================================================================
+       * 4. Comment Generation, Scheduling & Delivery Engine
+       * ===================================================================== */
+      function randomInt(min, max) {
+        return min + Math.floor(Math.random() * (max - min + 1));
+      }
+
+      function detectCategory(caption, tags) {
+        const combined = `${(tags || []).join(' ')} ${caption || ''}`.toLowerCase();
+        for (const rule of CATEGORY_RULES) {
+          for (const kw of rule.keywords) {
+            if (combined.includes(kw.toLowerCase())) {
+              return rule.category;
+            }
+          }
+        }
+        return 'general';
+      }
+
+      function getRecentCommentTexts(limit = 30) {
+        const texts = [];
+        for (const post of state.posts) {
+          if (!post.comments) continue;
+          for (const c of post.comments) {
+            texts.push(c.text);
+            if (texts.length >= limit) return new Set(texts);
+          }
+        }
+        return new Set(texts);
+      }
+
+      function pickWeightedChar(category, charCounts) {
+        const leadId = CATEGORY_LEAD[category] || 'haru';
+        const candidates = [];
+        let totalWeight = 0;
+
+        for (const ch of CHARACTERS) {
+          const count = charCounts[ch.id] || 0;
+          // Same character never posts 3+ times on a single post
+          if (count >= 2) continue;
+
+          let weight = 1.2;
+          if (ch.id === leadId) weight = 3.2;
+          else if (ch.id === 'haru') weight = 2.2;
+          else if (ch.id === 'ren') weight = 2.0;
+          else if (ch.id === 'yuki') weight = 1.9;
+
+          // Slightly discourage duplicate same character so the cast feels varied
+          if (count === 1) weight *= 0.35;
+
+          candidates.push({ id: ch.id, weight });
+          totalWeight += weight;
+        }
+
+        let r = Math.random() * totalWeight;
+        for (const cand of candidates) {
+          r -= cand.weight;
+          if (r <= 0) return cand.id;
+        }
+        return candidates[candidates.length - 1].id;
+      }
+
+      function pickCommentText(charId, category, usedInPost, recentTexts) {
+        const pool = (COMMENTS[charId] && COMMENTS[charId][category]) || COMMENTS[charId].general;
+        // Prefer texts neither used in this post nor recently used
+        let available = pool.filter((t) => !usedInPost.has(t) && !recentTexts.has(t));
+        if (!available.length) {
+          available = pool.filter((t) => !usedInPost.has(t));
+        }
+        if (!available.length) {
+          // Fallback to general pool if needed
+          const fallbackPool = COMMENTS[charId].general;
+          available = fallbackPool.filter((t) => !usedInPost.has(t));
+        }
+        const chosen = available[Math.floor(Math.random() * available.length)] || pool[0];
+        usedInPost.add(chosen);
+        return chosen;
+      }
+
+      function generatePostSchedule(createdAt, category) {
+        const totalComments = randomInt(3, 7);
+        const leadId = CATEGORY_LEAD[category] || 'haru';
+        const charCounts = { [leadId]: 1 };
+        const chosenChars = [leadId];
+
+        for (let i = 1; i < totalComments; i++) {
+          const nextChar = pickWeightedChar(category, charCounts);
+          chosenChars.push(nextChar);
+          charCounts[nextChar] = (charCounts[nextChar] || 0) + 1;
+        }
+
+        // Order characters so Haru (fastest responder) tends to appear first when present
+        const haruIdx = chosenChars.indexOf('haru');
+        if (haruIdx > 0) {
+          chosenChars.splice(haruIdx, 1);
+          chosenChars.unshift('haru');
+        } else if (haruIdx === -1) {
+          // Shuffle lightly while keeping natural feel
+          for (let i = chosenChars.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [chosenChars[i], chosenChars[j]] = [chosenChars[j], chosenChars[i]];
+          }
+        }
+
+        // Generate scheduled timestamps:
+        // 1st: 1-5 min, 2nd: 15-60 min, 3rd+: 2-12 hours
+        const times = [];
+        times.push(createdAt + randomInt(60_000, 5 * 60_000));
+        if (totalComments >= 2) {
+          times.push(createdAt + randomInt(15 * 60_000, 60 * 60_000));
+        }
+        for (let i = 2; i < totalComments; i++) {
+          times.push(createdAt + randomInt(2 * 3_600_000, 12 * 3_600_000));
+        }
+        times.sort((a, b) => a - b);
+
+        // Ensure strictly non-identical timestamps for clean ordering
+        for (let i = 1; i < times.length; i++) {
+          if (times[i] <= times[i - 1]) {
+            times[i] = times[i - 1] + randomInt(30_000, 180_000);
+          }
+        }
+
+        const usedInPost = new Set();
+        const recentTexts = getRecentCommentTexts(30);
+
+        const comments = chosenChars.map((charId, idx) => ({
+          id: `c_${createdAt}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+          charId,
+          text: pickCommentText(charId, category, usedInPost, recentTexts),
+          category,
+          scheduledAt: times[idx],
+          delivered: false,
+          liked: false,
+          seen: false
+        }));
+
+        const likeTarget = randomInt(totalComments * 3, totalComments * 5);
+        return { comments, likeTarget, likeCount: 0 };
+      }
+
+      async function runDeliveryCheck(isStartup = false) {
+        const now = Date.now();
+        const modifiedPosts = [];
+        let newlyDeliveredTotal = 0;
+
+        for (const post of state.posts) {
+          if (!Array.isArray(post.comments) || !post.comments.length) continue;
+
+          const total = post.comments.length;
+          let postChanged = false;
+          let deliveredNowCount = 0;
+
+          // Sort comments by scheduledAt to process monotonically
+          const dueComments = post.comments
+            .filter((c) => !c.delivered && c.scheduledAt <= now)
+            .sort((a, b) => a.scheduledAt - b.scheduledAt);
+
+          if (dueComments.length > 0) {
+            let alreadyDelivered = post.comments.filter((c) => c.delivered).length;
+            let currentLikes = typeof post.likeCount === 'number' ? post.likeCount : 0;
+            const targetLikes = typeof post.likeTarget === 'number' ? post.likeTarget : total * 4;
+
+            for (const c of dueComments) {
+              c.delivered = true;
+              c.seen = false;
+              alreadyDelivered += 1;
+              deliveredNowCount += 1;
+
+              const remainingAfter = total - alreadyDelivered;
+              if (remainingAfter <= 0) {
+                currentLikes = Math.max(currentLikes, targetLikes);
+              } else {
+                const remainingLikes = Math.max(0, targetLikes - currentLikes);
+                const stepsLeft = remainingAfter + 1;
+                if (remainingLikes > 0) {
+                  const idealStep = remainingLikes / stepsLeft;
+                  let step = Math.max(1, Math.round(idealStep * (0.75 + Math.random() * 0.5)));
+                  // Keep at least 1 like for each remaining comment if possible
+                  const maxStep = Math.max(1, remainingLikes - remainingAfter);
+                  if (remainingLikes > remainingAfter) {
+                    step = Math.min(step, maxStep);
+                  } else {
+                    step = Math.min(step, remainingLikes);
+                  }
+                  currentLikes = Math.min(targetLikes, currentLikes + step);
+                }
+              }
+            }
+
+            post.likeCount = Math.max(post.likeCount || 0, currentLikes);
+            postChanged = true;
+            newlyDeliveredTotal += deliveredNowCount;
+          }
+
+          if (postChanged) {
+            modifiedPosts.push(post);
+          }
+        }
+
+        if (modifiedPosts.length > 0) {
+          await savePostsBulk(modifiedPosts);
+          updateNotificationBadge();
+          if (state.activeTab === 'home') {
+            renderHome();
+          } else if (state.activeTab === 'profile') {
+            renderProfile();
+          }
+          if (!isStartup && newlyDeliveredTotal > 0) {
+            showToast(`あたらしいコメントが${newlyDeliveredTotal}件とどきました`);
+          }
+        } else {
+          updateNotificationBadge();
+        }
+      }
+
+      function getUnreadComments() {
+        const list = [];
+        for (const post of state.posts) {
+          for (const c of (post.comments || [])) {
+            if (c.delivered && !c.seen) {
+              list.push({ post, comment: c });
+            }
+          }
+        }
+        list.sort((a, b) => b.comment.scheduledAt - a.comment.scheduledAt);
+        return list;
+      }
+
+      function getAllDeliveredComments() {
+        const list = [];
+        for (const post of state.posts) {
+          for (const c of (post.comments || [])) {
+            if (c.delivered) {
+              list.push({ post, comment: c });
+            }
+          }
+        }
+        list.sort((a, b) => b.comment.scheduledAt - a.comment.scheduledAt);
+        return list;
+      }
+
+      function updateNotificationBadge() {
+        const badge = document.getElementById('notifBadge');
+        const unreadCount = getUnreadComments().length;
+        if (unreadCount > 0) {
+          badge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      async function markAllDeliveredAsSeen() {
+        const modified = [];
+        for (const post of state.posts) {
+          let changed = false;
+          for (const c of (post.comments || [])) {
+            if (c.delivered && !c.seen) {
+              c.seen = true;
+              changed = true;
+            }
+          }
+          if (changed) modified.push(post);
+        }
+        if (modified.length > 0) {
+          await savePostsBulk(modified);
+        }
+        state.settings.lastSeenAt = Date.now();
+        await saveSettings(state.settings);
+        updateNotificationBadge();
+      }
+
+      async function markPostCommentsAsSeen(post) {
+        let changed = false;
+        for (const c of (post.comments || [])) {
+          if (c.delivered && !c.seen) {
+            c.seen = true;
+            changed = true;
+          }
+        }
+        if (changed) {
+          await savePost(post);
+          state.settings.lastSeenAt = Date.now();
+          await saveSettings(state.settings);
+          updateNotificationBadge();
+        }
+      }
+
+      /* =====================================================================
+       * 5. File System Access Helpers
+       * ===================================================================== */
+      function getFileExtension(fileName) {
+        const idx = fileName.lastIndexOf('.');
+        if (idx <= 0) return '';
+        return fileName.slice(idx + 1).toLowerCase();
+      }
+
+      function classifyMediaFile(fileName, mimeType) {
+        if (mimeType) {
+          if (mimeType.startsWith('image/')) return 'image';
+          if (mimeType.startsWith('video/')) return 'video';
+        }
+        const ext = getFileExtension(fileName);
+        if (IMAGE_EXTS.has(ext)) return 'image';
+        if (VIDEO_EXTS.has(ext)) return 'video';
+        return null;
+      }
+
+      function guessExtensionForCameraFile(file) {
+        const ext = getFileExtension(file.name || '');
+        if (IMAGE_EXTS.has(ext) || VIDEO_EXTS.has(ext)) return ext;
+        const mime = (file.type || '').toLowerCase();
+        if (mime === 'image/jpeg') return 'jpg';
+        if (mime === 'image/png') return 'png';
+        if (mime === 'image/webp') return 'webp';
+        if (mime === 'image/gif') return 'gif';
+        if (mime === 'image/heic') return 'heic';
+        if (mime === 'video/mp4') return 'mp4';
+        if (mime === 'video/webm') return 'webm';
+        if (mime === 'video/quicktime') return 'mov';
+        return mime.startsWith('video/') ? 'mp4' : 'jpg';
+      }
+
+      function formatCameraBaseName(date) {
+        const pad = (n) => String(n).padStart(2, '0');
+        const y = date.getFullYear();
+        const m = pad(date.getMonth() + 1);
+        const d = pad(date.getDate());
+        const hh = pad(date.getHours());
+        const mm = pad(date.getMinutes());
+        const ss = pad(date.getSeconds());
+        return `IMG_${y}${m}${d}_${hh}${mm}${ss}`;
+      }
+
+      async function findUniqueFileName(dirHandle, baseName, ext) {
+        let candidate = `${baseName}.${ext}`;
+        let counter = 1;
+        while (counter < 100) {
+          try {
+            await dirHandle.getFileHandle(candidate, { create: false });
+            candidate = `${baseName}_${counter}.${ext}`;
+            counter += 1;
+          } catch (err) {
+            // NotFoundError means filename is available
+            return candidate;
+          }
+        }
+        return `${baseName}_${Date.now()}.${ext}`;
+      }
+
+      async function checkFolderPermission() {
+        const handle = state.settings && state.settings.dirHandle;
+        if (!handle) {
+          state.folderPerm = 'prompt';
+          return 'prompt';
+        }
+        try {
+          const perm = await handle.queryPermission({ mode: 'readwrite' });
+          state.folderPerm = perm;
+          return perm;
+        } catch (err) {
+          state.folderPerm = 'denied';
+          return 'denied';
+        }
+      }
+
+      async function requestFolderPermission() {
+        const handle = state.settings && state.settings.dirHandle;
+        if (!handle) return false;
+        try {
+          const perm = await handle.requestPermission({ mode: 'readwrite' });
+          state.folderPerm = perm;
+          updatePermissionBanner();
+          return perm === 'granted';
+        } catch (err) {
+          state.folderPerm = 'denied';
+          updatePermissionBanner();
+          showToast('フォルダの許可を取得できませんでした');
+          return false;
+        }
+      }
+
+      async function pickDirectoryAndSave() {
+        try {
+          const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+          state.settings.dirHandle = dirHandle;
+          await saveSettings(state.settings);
+          revokeTimelineUrls();
+          revokeAlbumUrls();
+          revokePickerUrls();
+          state.albumFiles = [];
+          state.folderPerm = 'granted';
+          return true;
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            return false;
+          }
+          showToast('フォルダの選択に失敗しました');
+          return false;
+        }
+      }
+
+      async function getTimelineFileUrl(fileName) {
+        if (state.timelineUrls.has(fileName)) {
+          return { ok: true, url: state.timelineUrls.get(fileName) };
+        }
+        if (!state.settings.dirHandle || state.folderPerm !== 'granted') {
+          return { ok: false, reason: 'permission' };
+        }
+        try {
+          const fh = await state.settings.dirHandle.getFileHandle(fileName);
+          const file = await fh.getFile();
+          const url = URL.createObjectURL(file);
+          state.timelineUrls.set(fileName, url);
+          return { ok: true, url };
+        } catch (err) {
+          return { ok: false, reason: 'missing' };
+        }
+      }
+
+      async function listFolderMediaFiles() {
+        const dirHandle = state.settings && state.settings.dirHandle;
+        if (!dirHandle || state.folderPerm !== 'granted') return [];
+
+        const items = [];
+        try {
+          for await (const entry of dirHandle.values()) {
+            // Only direct files inside permitted folder; never traverse subfolders
+            if (entry.kind !== 'file') continue;
+            const extType = classifyMediaFile(entry.name, '');
+            try {
+              const file = await entry.getFile();
+              const mediaType = classifyMediaFile(entry.name, file.type) || extType;
+              if (!mediaType) continue;
+              items.push({
+                name: entry.name,
+                mediaType,
+                lastModified: file.lastModified || 0,
+                handle: entry
+              });
+            } catch (_) {
+              // Skip unreadable individual files cleanly
+            }
+          }
+        } catch (err) {
+          showToast('フォルダの読み込みに失敗しました');
+        }
+        return items;
+      }
+
+      /* =====================================================================
+       * 6. UI Helpers (Formatting, Avatars, Toasts)
+       * ===================================================================== */
+      let toastTimer = null;
+      function showToast(message) {
+        const el = document.getElementById('toast');
+        el.textContent = message;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('show');
+        }, 2800);
+      }
+
+      function formatRelativeTime(timestamp) {
+        const diff = Date.now() - timestamp;
+        if (diff < 60_000) return 'たった今';
+        const mins = Math.floor(diff / 60_000);
+        if (mins < 60) return `${mins}分前`;
+        const hours = Math.floor(mins / 60);
+        if (hours < 24) return `${hours}時間前`;
+        const days = Math.floor(hours / 24);
+        if (days === 1) return '昨日';
+        if (days < 7) return `${days}日前`;
+        const d = new Date(timestamp);
+        const now = new Date();
+        if (d.getFullYear() === now.getFullYear()) {
+          return `${d.getMonth() + 1}月${d.getDate()}日`;
+        }
+        return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+      }
+
+      function createUserAvatarEl(sizeClass = '') {
+        const profile = state.settings.profile || { name: 'わたし', iconCharId: null };
+        const wrap = document.createElement('div');
+        wrap.className = `avatar ${sizeClass}`.trim();
+
+        if (profile.iconCharId && CHAR_MAP[profile.iconCharId]) {
+          const img = document.createElement('img');
+          img.src = CHAR_MAP[profile.iconCharId].icon;
+          img.alt = profile.name || 'わたし';
+          wrap.appendChild(img);
+        } else {
+          const nameStr = (profile.name || 'わたし').trim();
+          wrap.textContent = nameStr ? Array.from(nameStr)[0] : 'わ';
+        }
+        return wrap;
+      }
+
+      function createCharAvatarEl(charId, sizeClass = 'avatar-sm') {
+        const ch = CHAR_MAP[charId] || CHARACTERS[0];
+        const wrap = document.createElement('div');
+        wrap.className = `avatar ${sizeClass}`.trim();
+        const img = document.createElement('img');
+        img.src = ch.icon;
+        img.alt = ch.name;
+        img.loading = 'lazy';
+        wrap.appendChild(img);
+        return wrap;
+      }
+
+      function createHeartSvg(filled) {
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('width', '17');
+        svg.setAttribute('height', '17');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', filled ? 'currentColor' : 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2.1');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        const path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', 'M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z');
+        svg.appendChild(path);
+        return svg;
+      }
+
+      function createCommentSvg() {
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('width', '17');
+        svg.setAttribute('height', '17');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2.1');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        const path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', 'M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z');
+        svg.appendChild(path);
+        return svg;
+      }
+
+      function getAllUsedTags() {
+        const tagCounts = new Map();
+        for (const post of state.posts) {
+          for (const tag of (post.tags || [])) {
+            const clean = tag.trim();
+            if (!clean) continue;
+            tagCounts.set(clean, (tagCounts.get(clean) || 0) + 1);
+          }
+        }
+        return Array.from(tagCounts.entries())
+          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ja'))
+          .map(([tag]) => tag);
+      }
+
+      function getFileTagsMap() {
+        const map = new Map();
+        for (const post of state.posts) {
+          if (!post.fileName || !post.tags || !post.tags.length) continue;
+          if (!map.has(post.fileName)) map.set(post.fileName, new Set());
+          const set = map.get(post.fileName);
+          for (const t of post.tags) {
+            if (t.trim()) set.add(t.trim());
+          }
+        }
+        return map;
+      }
+
+      function updatePermissionBanner() {
+        const banner = document.getElementById('permBanner');
+        const sub = document.getElementById('permBannerFolder');
+        const handle = state.settings && state.settings.dirHandle;
+        if (handle && state.folderPerm !== 'granted' && state.activeTab !== 'profile') {
+          sub.textContent = `「${handle.name}」へのアクセスを許可すると画像が表示されます`;
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
+      /* =====================================================================
+       * 7. Render: Home Timeline
+       * ===================================================================== */
+      function renderMediaPlaceholder(title, sub) {
+        const box = document.createElement('div');
+        box.className = 'media-placeholder';
+
+        const iconWrap = document.createElement('div');
+        iconWrap.className = 'media-placeholder-icon';
+        iconWrap.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg>`;
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'media-placeholder-title';
+        titleEl.textContent = title;
+
+        const subEl = document.createElement('div');
+        subEl.className = 'media-placeholder-sub';
+        subEl.textContent = sub;
+
+        box.append(iconWrap, titleEl, subEl);
+        return box;
+      }
+
+      function buildPostCard(post) {
+        const card = document.createElement('article');
+        card.className = 'post-card';
+        card.id = `post-${post.id}`;
+
+        // 1. Header: author avatar, name, relative time
+        const header = document.createElement('div');
+        header.className = 'post-header';
+
+        const author = document.createElement('div');
+        author.className = 'post-author';
+        author.appendChild(createUserAvatarEl());
+
+        const meta = document.createElement('div');
+        meta.className = 'post-author-meta';
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'post-author-name';
+        nameEl.textContent = (state.settings.profile && state.settings.profile.name) || 'わたし';
+
+        const timeEl = document.createElement('div');
+        timeEl.className = 'post-time';
+        timeEl.textContent = formatRelativeTime(post.createdAt);
+
+        meta.append(nameEl, timeEl);
+        author.appendChild(meta);
+        header.appendChild(author);
+        card.appendChild(header);
+
+        // 2. Media container (async load from folder handle)
+        const mediaWrap = document.createElement('div');
+        mediaWrap.className = 'post-media-wrap';
+        if (state.folderPerm !== 'granted') {
+          mediaWrap.appendChild(
+            renderMediaPlaceholder('フォルダを開くと表示されます', post.fileName || '')
+          );
+        } else {
+          mediaWrap.appendChild(renderMediaPlaceholder('読み込み中…', post.fileName || ''));
+          getTimelineFileUrl(post.fileName).then((res) => {
+            if (!mediaWrap.isConnected) return;
+            mediaWrap.textContent = '';
+            if (res.ok) {
+              if (post.mediaType === 'video') {
+                const video = document.createElement('video');
+                video.className = 'post-media-video';
+                video.src = res.url;
+                video.controls = true;
+                video.playsInline = true;
+                video.preload = 'metadata';
+                mediaWrap.appendChild(video);
+              } else {
+                const img = document.createElement('img');
+                img.className = 'post-media-img';
+                img.src = res.url;
+                img.alt = post.caption || post.fileName || '投稿写真';
+                img.loading = 'lazy';
+                img.onerror = () => {
+                  mediaWrap.textContent = '';
+                  mediaWrap.appendChild(
+                    renderMediaPlaceholder('画像を表示できませんでした', post.fileName || '')
+                  );
+                };
+                mediaWrap.appendChild(img);
+              }
+            } else if (res.reason === 'permission') {
+              mediaWrap.appendChild(
+                renderMediaPlaceholder('フォルダを開くと表示されます', post.fileName || '')
+              );
+            } else {
+              mediaWrap.appendChild(
+                renderMediaPlaceholder('元のファイルが見つかりませんでした', post.fileName || '')
+              );
+            }
+          });
+        }
+        card.appendChild(mediaWrap);
+
+        // 3. Caption & Tags
+        const hasCaption = Boolean(post.caption && post.caption.trim());
+        const hasTags = Array.isArray(post.tags) && post.tags.length > 0;
+        if (hasCaption || hasTags) {
+          const body = document.createElement('div');
+          body.className = 'post-body';
+
+          if (hasCaption) {
+            const cap = document.createElement('p');
+            cap.className = 'post-caption';
+            cap.textContent = post.caption;
+            body.appendChild(cap);
+          }
+
+          if (hasTags) {
+            const tagsRow = document.createElement('div');
+            tagsRow.className = 'post-tags';
+            for (const t of post.tags) {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'tag-pill';
+              btn.textContent = `#${t}`;
+              btn.addEventListener('click', () => {
+                state.albumFilterTag = t;
+                switchTab('album');
+              });
+              tagsRow.appendChild(btn);
+            }
+            body.appendChild(tagsRow);
+          }
+          card.appendChild(body);
+        }
+
+        // 4. Stats Row: Likes + Delivered Comment Count
+        const deliveredComments = (post.comments || [])
+          .filter((c) => c.delivered)
+          .sort((a, b) => a.scheduledAt - b.scheduledAt);
+
+        const stats = document.createElement('div');
+        stats.className = 'post-stats';
+
+        const likeStat = document.createElement('div');
+        likeStat.className = 'stat-item';
+        const likeIconWrap = document.createElement('span');
+        likeIconWrap.className = 'stat-heart';
+        likeIconWrap.style.display = 'inline-flex';
+        likeIconWrap.appendChild(createHeartSvg((post.likeCount || 0) > 0));
+        const likeNum = document.createElement('span');
+        likeNum.textContent = String(post.likeCount || 0);
+        likeStat.append(likeIconWrap, likeNum);
+
+        const commentStat = document.createElement('div');
+        commentStat.className = 'stat-item';
+        commentStat.appendChild(createCommentSvg());
+        const commentNum = document.createElement('span');
+        commentNum.textContent = String(deliveredComments.length);
+        commentStat.appendChild(commentNum);
+
+        stats.append(likeStat, commentStat);
+        card.appendChild(stats);
+
+        // 5. Comments Section
+        const commentsSec = document.createElement('div');
+        commentsSec.className = 'comments-section';
+
+        if (deliveredComments.length === 0) {
+          const waiting = document.createElement('div');
+          waiting.className = 'comments-waiting';
+          waiting.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`;
+          const waitingText = document.createElement('span');
+          waitingText.textContent = '常連のみんながもうすぐ見に来てくれるよ…';
+          waiting.appendChild(waitingText);
+          commentsSec.appendChild(waiting);
+        } else {
+          const isExpanded = state.expandedPostIds.has(post.id);
+          const PREVIEW_LIMIT = 2;
+          const hiddenCount = deliveredComments.length - PREVIEW_LIMIT;
+
+          if (hiddenCount > 0 && !isExpanded) {
+            const expandBtn = document.createElement('button');
+            expandBtn.type = 'button';
+            expandBtn.className = 'comments-expand-btn';
+            expandBtn.textContent = `すべて見る（全${deliveredComments.length}件）`;
+            expandBtn.addEventListener('click', async () => {
+              state.expandedPostIds.add(post.id);
+              await markPostCommentsAsSeen(post);
+              renderHome();
+            });
+            commentsSec.appendChild(expandBtn);
+          }
+
+          const visibleComments = isExpanded || hiddenCount <= 0
+            ? deliveredComments
+            : deliveredComments.slice(-PREVIEW_LIMIT);
+
+          const list = document.createElement('div');
+          list.className = 'comment-list';
+
+          for (const comment of visibleComments) {
+            const ch = CHAR_MAP[comment.charId] || CHARACTERS[0];
+            const row = document.createElement('div');
+            row.className = `comment-item${comment.seen ? '' : ' is-new'}`;
+
+            row.appendChild(createCharAvatarEl(ch.id, 'avatar-sm'));
+
+            const content = document.createElement('div');
+            content.className = 'comment-content';
+
+            const cMeta = document.createElement('div');
+            cMeta.className = 'comment-meta';
+
+            const cName = document.createElement('span');
+            cName.className = 'comment-name';
+            cName.textContent = ch.name;
+
+            const cTime = document.createElement('span');
+            cTime.className = 'comment-time';
+            cTime.textContent = formatRelativeTime(comment.scheduledAt);
+
+            cMeta.append(cName, cTime);
+
+            if (!comment.seen) {
+              const newTag = document.createElement('span');
+              newTag.className = 'comment-new-badge';
+              newTag.textContent = 'NEW';
+              cMeta.appendChild(newTag);
+            }
+
+            const cText = document.createElement('p');
+            cText.className = 'comment-text';
+            cText.textContent = comment.text;
+
+            content.append(cMeta, cText);
+
+            const likeBtn = document.createElement('button');
+            likeBtn.type = 'button';
+            likeBtn.className = `comment-like-btn${comment.liked ? ' liked' : ''}`;
+            likeBtn.setAttribute('aria-label', `${ch.name}のコメントにいいね`);
+            likeBtn.setAttribute('aria-pressed', comment.liked ? 'true' : 'false');
+            likeBtn.appendChild(createHeartSvg(Boolean(comment.liked)));
+
+            likeBtn.addEventListener('click', async () => {
+              comment.liked = !comment.liked;
+              if (!comment.seen) {
+                comment.seen = true;
+                state.settings.lastSeenAt = Date.now();
+                await saveSettings(state.settings);
+                updateNotificationBadge();
+              }
+              await savePost(post);
+
+              likeBtn.classList.toggle('liked', comment.liked);
+              likeBtn.setAttribute('aria-pressed', comment.liked ? 'true' : 'false');
+              likeBtn.textContent = '';
+              likeBtn.appendChild(createHeartSvg(comment.liked));
+              row.classList.remove('is-new');
+              const nb = row.querySelector('.comment-new-badge');
+              if (nb) nb.remove();
+            });
+
+            row.append(content, likeBtn);
+            list.appendChild(row);
+          }
+
+          commentsSec.appendChild(list);
+
+          if (hiddenCount > 0 && isExpanded) {
+            const collapseBtn = document.createElement('button');
+            collapseBtn.type = 'button';
+            collapseBtn.className = 'comments-expand-btn';
+            collapseBtn.style.marginTop = '6px';
+            collapseBtn.textContent = '折りたたむ';
+            collapseBtn.addEventListener('click', () => {
+              state.expandedPostIds.delete(post.id);
+              renderHome();
+            });
+            commentsSec.appendChild(collapseBtn);
+          }
+        }
+
+        card.appendChild(commentsSec);
+        return card;
+      }
+
+      function renderEmptyHome(container) {
+        const hero = document.createElement('div');
+        hero.className = 'empty-hero';
+
+        const chars = document.createElement('div');
+        chars.className = 'empty-hero-chars';
+        for (const ch of CHARACTERS) {
+          const img = document.createElement('img');
+          img.src = ch.icon;
+          img.alt = ch.name;
+          chars.appendChild(img);
+        }
+
+        const h2 = document.createElement('h2');
+        h2.textContent = '最初の投稿をしてみよう';
+
+        const p = document.createElement('p');
+        p.textContent = 'フォルダのお気に入り写真や、いま撮った一枚を投稿すると、常連の6人がやさしいコメントを届けてくれます。';
+
+        const cta = document.createElement('button');
+        cta.type = 'button';
+        cta.className = 'btn btn-primary';
+        cta.textContent = 'はじめての投稿をつくる';
+        cta.addEventListener('click', () => openComposer());
+
+        hero.append(chars, h2, p, cta);
+
+        // Sample preview card
+        const sample = document.createElement('div');
+        sample.className = 'sample-card';
+
+        const badge = document.createElement('div');
+        badge.className = 'sample-label';
+        badge.textContent = 'サンプル表示・こんな感じでコメントが届きます';
+
+        const samplePost = document.createElement('p');
+        samplePost.className = 'sample-caption';
+        samplePost.textContent = '「お気に入りのカフェでひと休み。チーズケーキがおいしかった！」 #カフェ';
+
+        const sampleCommentsData = [
+          { charId: 'haru', time: '2分前', text: 'カフェ時間、満喫してるね！' },
+          { charId: 'mina', time: '24分前', text: 'そのケーキ、ほっぺに詰める自信があります…！' },
+          { charId: 'yuki', time: '3時間前', text: 'ゆっくりできたみたいで良かったです。こういう時間、大事ですよね' }
+        ];
+
+        const sampleList = document.createElement('div');
+        sampleList.className = 'comment-list';
+
+        for (const sc of sampleCommentsData) {
+          const ch = CHAR_MAP[sc.charId];
+          const row = document.createElement('div');
+          row.className = 'comment-item';
+          row.appendChild(createCharAvatarEl(ch.id, 'avatar-sm'));
+
+          const content = document.createElement('div');
+          content.className = 'comment-content';
+
+          const meta = document.createElement('div');
+          meta.className = 'comment-meta';
+          const nm = document.createElement('span');
+          nm.className = 'comment-name';
+          nm.textContent = ch.name;
+          const tm = document.createElement('span');
+          tm.className = 'comment-time';
+          tm.textContent = sc.time;
+          meta.append(nm, tm);
+
+          const txt = document.createElement('p');
+          txt.className = 'comment-text';
+          txt.textContent = sc.text;
+
+          content.append(meta, txt);
+          row.appendChild(content);
+          sampleList.appendChild(row);
+        }
+
+        sample.append(badge, samplePost, sampleList);
+        container.append(hero, sample);
+      }
+
+      function renderHome() {
+        const container = document.getElementById('tabHome');
+        container.textContent = '';
+
+        if (!state.posts.length) {
+          renderEmptyHome(container);
+          return;
+        }
+
+        const feed = document.createElement('div');
+        feed.className = 'feed-list';
+        for (const post of state.posts) {
+          feed.appendChild(buildPostCard(post));
+        }
+        container.appendChild(feed);
+      }
+
+      /* =====================================================================
+       * 8. Render: Album (Folder Media Viewer)
+       * ===================================================================== */
+      function buildMediaTile(item, urlRegistry, isTagged, onSelect) {
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'album-tile';
+        tile.setAttribute('aria-label', `${item.name} を選択`);
+
+        const loading = document.createElement('div');
+        loading.className = 'album-tile-loading';
+        loading.textContent = '…';
+        tile.appendChild(loading);
+
+        // Generate Object URL on demand and register for cleanup on leave
+        item.handle.getFile().then((file) => {
+          if (!tile.isConnected) return;
+          const url = URL.createObjectURL(file);
+          urlRegistry.add(url);
+          tile.textContent = '';
+
+          if (item.mediaType === 'video') {
+            const vid = document.createElement('video');
+            vid.src = url;
+            vid.muted = true;
+            vid.playsInline = true;
+            vid.preload = 'metadata';
+            tile.appendChild(vid);
+
+            const vBadge = document.createElement('span');
+            vBadge.className = 'album-badge-video';
+            vBadge.innerHTML = `<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>動画`;
+            tile.appendChild(vBadge);
+          } else {
+            const img = document.createElement('img');
+            img.src = url;
+            img.alt = item.name;
+            img.loading = 'lazy';
+            tile.appendChild(img);
+          }
+
+          if (isTagged) {
+            const tBadge = document.createElement('span');
+            tBadge.className = 'album-badge-tagged';
+            tBadge.title = 'タグ付き投稿あり';
+            tBadge.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>`;
+            tile.appendChild(tBadge);
+          }
+        }).catch(() => {
+          if (!tile.isConnected) return;
+          loading.textContent = '!';
+        });
+
+        tile.addEventListener('click', () => onSelect(item));
+        return tile;
+      }
+
+      async function renderAlbum(forceReloadFiles = false) {
+        const container = document.getElementById('tabAlbum');
+        revokeAlbumUrls();
+        container.textContent = '';
+
+        const head = document.createElement('div');
+        head.className = 'section-head';
+
+        const titleWrap = document.createElement('div');
+        const title = document.createElement('h2');
+        title.className = 'section-title';
+        title.textContent = 'アルバム';
+        const sub = document.createElement('div');
+        sub.className = 'section-sub';
+        sub.textContent = state.settings.dirHandle
+          ? `フォルダ: ${state.settings.dirHandle.name}`
+          : 'フォルダ未選択';
+        titleWrap.append(title, sub);
+
+        const sortBtn = document.createElement('button');
+        sortBtn.type = 'button';
+        sortBtn.className = 'sort-toggle';
+        sortBtn.textContent = state.albumSortDesc ? '新しい順 ↓' : '古い順 ↑';
+        sortBtn.addEventListener('click', () => {
+          state.albumSortDesc = !state.albumSortDesc;
+          renderAlbum(false);
+        });
+
+        head.append(titleWrap, sortBtn);
+        container.appendChild(head);
+
+        // Tag filter chips
+        const allTags = getAllUsedTags();
+        if (allTags.length > 0) {
+          const chipRow = document.createElement('div');
+          chipRow.className = 'chip-scroll';
+
+          const allChip = document.createElement('button');
+          allChip.type = 'button';
+          allChip.className = `filter-chip${state.albumFilterTag === null ? ' active' : ''}`;
+          allChip.textContent = 'すべて';
+          allChip.addEventListener('click', () => {
+            state.albumFilterTag = null;
+            renderAlbum(false);
+          });
+          chipRow.appendChild(allChip);
+
+          for (const tag of allTags) {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = `filter-chip${state.albumFilterTag === tag ? ' active' : ''}`;
+            chip.textContent = `#${tag}`;
+            chip.addEventListener('click', () => {
+              state.albumFilterTag = state.albumFilterTag === tag ? null : tag;
+              renderAlbum(false);
+            });
+            chipRow.appendChild(chip);
+          }
+          container.appendChild(chipRow);
+        }
+
+        if (state.folderPerm !== 'granted') {
+          const empty = document.createElement('div');
+          empty.className = 'album-empty';
+          empty.textContent = '上の「フォルダを開く」をタップすると、フォルダ内の写真・動画がここに並びます。';
+          container.appendChild(empty);
+          return;
+        }
+
+        if (forceReloadFiles || state.albumFiles.length === 0) {
+          const loading = document.createElement('div');
+          loading.className = 'album-empty';
+          loading.textContent = 'フォルダを読み込んでいます…';
+          container.appendChild(loading);
+
+          state.albumFiles = await listFolderMediaFiles();
+          if (state.activeTab !== 'album') return;
+          loading.remove();
+        }
+
+        const fileTagsMap = getFileTagsMap();
+        let files = [...state.albumFiles];
+
+        if (state.albumFilterTag) {
+          files = files.filter((f) => {
+            const tags = fileTagsMap.get(f.name);
+            return tags && tags.has(state.albumFilterTag);
+          });
+        }
+
+        files.sort((a, b) =>
+          state.albumSortDesc ? b.lastModified - a.lastModified : a.lastModified - b.lastModified
+        );
+
+        if (files.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'album-empty';
+          empty.textContent = state.albumFilterTag
+            ? `「#${state.albumFilterTag}」のタグが付いた写真・動画はまだありません。`
+            : 'このフォルダ直下に表示できる写真・動画がありません。';
+          container.appendChild(empty);
+          return;
+        }
+
+        const grid = document.createElement('div');
+        grid.className = 'album-grid';
+
+        for (const item of files) {
+          const isTagged = fileTagsMap.has(item.name);
+          const tile = buildMediaTile(item, state.albumUrls, isTagged, (chosen) => {
+            openComposerWithFile(chosen);
+          });
+          grid.appendChild(tile);
+        }
+
+        container.appendChild(grid);
+      }
+
+      /* =====================================================================
+       * 9. Render: Profile & Settings
+       * ===================================================================== */
+      function renderProfile() {
+        const container = document.getElementById('tabProfile');
+        container.textContent = '';
+
+        const profile = state.settings.profile || { name: 'わたし', iconCharId: null, bio: '' };
+        const stack = document.createElement('div');
+        stack.className = 'profile-stack';
+
+        // 1. User Profile Edit Card
+        const profCard = document.createElement('div');
+        profCard.className = 'card';
+
+        const top = document.createElement('div');
+        top.className = 'profile-top';
+        const bigAvatar = createUserAvatarEl('avatar-lg');
+
+        const summary = document.createElement('div');
+        const summaryName = document.createElement('div');
+        summaryName.className = 'profile-summary-name';
+        summaryName.textContent = profile.name || 'わたし';
+
+        const totalDelivered = state.posts.reduce(
+          (sum, p) => sum + (p.comments || []).filter((c) => c.delivered).length,
+          0
+        );
+        const totalLikes = state.posts.reduce((sum, p) => sum + (p.likeCount || 0), 0);
+
+        const statsRow = document.createElement('div');
+        statsRow.className = 'profile-summary-stats';
+        statsRow.textContent = `投稿 ${state.posts.length} ・ コメント ${totalDelivered} ・ いいね ${totalLikes}`;
+
+        summary.append(summaryName, statsRow);
+        top.append(bigAvatar, summary);
+
+        // Name input
+        const nameGroup = document.createElement('div');
+        nameGroup.className = 'field-group';
+        const nameLabel = document.createElement('label');
+        nameLabel.className = 'field-label';
+        nameLabel.setAttribute('for', 'profileNameInput');
+        nameLabel.textContent = 'なまえ';
+        const nameInput = document.createElement('input');
+        nameInput.id = 'profileNameInput';
+        nameInput.type = 'text';
+        nameInput.className = 'text-input';
+        nameInput.value = profile.name || 'わたし';
+        nameInput.maxLength = 30;
+        nameInput.placeholder = 'わたし';
+        nameGroup.append(nameLabel, nameInput);
+
+        // Bio input (自分用)
+        const bioGroup = document.createElement('div');
+        bioGroup.className = 'field-group';
+        const bioLabel = document.createElement('label');
+        bioLabel.className = 'field-label';
+        bioLabel.setAttribute('for', 'profileBioInput');
+        bioLabel.textContent = 'ひとことメモ（自分用）';
+        const bioInput = document.createElement('input');
+        bioInput.id = 'profileBioInput';
+        bioInput.type = 'text';
+        bioInput.className = 'text-input';
+        bioInput.value = profile.bio || '';
+        bioInput.maxLength = 120;
+        bioInput.placeholder = '好きなものや最近の気分など（任意）';
+        bioGroup.append(bioLabel, bioInput);
+
+        // Icon Picker
+        const iconGroup = document.createElement('div');
+        iconGroup.className = 'field-group';
+        const iconLabel = document.createElement('div');
+        iconLabel.className = 'field-label';
+        iconLabel.textContent = 'アイコンを選ぶ';
+
+        const iconGrid = document.createElement('div');
+        iconGrid.className = 'icon-picker-grid';
+
+        let selectedCharId = profile.iconCharId || null;
+
+        const makeChoice = (charId, labelText) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `icon-choice${selectedCharId === charId ? ' selected' : ''}`;
+
+          const preview = document.createElement('div');
+          preview.className = 'icon-choice-preview';
+          if (charId && CHAR_MAP[charId]) {
+            const img = document.createElement('img');
+            img.src = CHAR_MAP[charId].icon;
+            img.alt = labelText;
+            preview.appendChild(img);
+          } else {
+            const nm = (nameInput.value || 'わたし').trim();
+            preview.textContent = nm ? Array.from(nm)[0] : 'わ';
+          }
+
+          const lbl = document.createElement('span');
+          lbl.textContent = labelText;
+
+          btn.append(preview, lbl);
+          btn.addEventListener('click', () => {
+            selectedCharId = charId;
+            for (const el of iconGrid.querySelectorAll('.icon-choice')) {
+              el.classList.remove('selected');
+            }
+            btn.classList.add('selected');
+          });
+          return btn;
+        };
+
+        iconGrid.appendChild(makeChoice(null, 'イニシャル'));
+        for (const ch of CHARACTERS) {
+          iconGrid.appendChild(makeChoice(ch.id, ch.name));
+        }
+
+        iconGroup.append(iconLabel, iconGrid);
+
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.className = 'btn btn-primary btn-block';
+        saveBtn.textContent = 'プロフィールを保存';
+        saveBtn.addEventListener('click', async () => {
+          const cleanName = nameInput.value.trim() || 'わたし';
+          state.settings.profile = {
+            name: cleanName,
+            iconCharId: selectedCharId,
+            bio: bioInput.value.trim()
+          };
+          await saveSettings(state.settings);
+          showToast('プロフィールを保存しました');
+          renderProfile();
+        });
+
+        profCard.append(top, nameGroup, bioGroup, iconGroup, saveBtn);
+        stack.appendChild(profCard);
+
+        // 2. Regular Characters Card
+        const charsCard = document.createElement('div');
+        charsCard.className = 'card';
+        const charsTitle = document.createElement('h2');
+        charsTitle.className = 'card-title';
+        charsTitle.textContent = '常連のみんな（6人）';
+
+        const charList = document.createElement('div');
+        charList.className = 'char-list';
+        for (const ch of CHARACTERS) {
+          const row = document.createElement('div');
+          row.className = 'char-row';
+
+          const img = document.createElement('img');
+          img.src = ch.icon;
+          img.alt = ch.name;
+
+          const info = document.createElement('div');
+          const nameRow = document.createElement('div');
+          nameRow.className = 'char-row-name';
+          nameRow.textContent = ch.name;
+
+          const motif = document.createElement('span');
+          motif.className = 'char-row-motif';
+          motif.textContent = ch.motif;
+          nameRow.appendChild(motif);
+
+          const desc = document.createElement('div');
+          desc.className = 'char-row-desc';
+          desc.textContent = ch.intro;
+
+          info.append(nameRow, desc);
+          row.append(img, info);
+          charList.appendChild(row);
+        }
+
+        charsCard.append(charsTitle, charList);
+        stack.appendChild(charsCard);
+
+        // 3. Folder Settings Card
+        const folderCard = document.createElement('div');
+        folderCard.className = 'card';
+        const folderTitle = document.createElement('h2');
+        folderTitle.className = 'card-title';
+        folderTitle.textContent = '参照フォルダ';
+
+        const folderBox = document.createElement('div');
+        folderBox.className = 'folder-box';
+        const folderInfo = document.createElement('div');
+        const folderName = document.createElement('div');
+        folderName.className = 'folder-name';
+        folderName.textContent = state.settings.dirHandle
+          ? state.settings.dirHandle.name
+          : '未選択';
+        const folderStatus = document.createElement('div');
+        folderStatus.className = 'folder-status';
+        folderStatus.textContent = state.folderPerm === 'granted'
+          ? 'アクセス許可済み'
+          : 'アクセス未許可（タップで許可できます）';
+        folderInfo.append(folderName, folderStatus);
+        folderBox.appendChild(folderInfo);
+
+        const folderActions = document.createElement('div');
+        folderActions.style.display = 'flex';
+        folderActions.style.gap = '8px';
+
+        if (state.settings.dirHandle && state.folderPerm !== 'granted') {
+          const unlockBtn = document.createElement('button');
+          unlockBtn.type = 'button';
+          unlockBtn.className = 'btn btn-blush btn-sm';
+          unlockBtn.style.flex = '1';
+          unlockBtn.textContent = 'フォルダを開く';
+          unlockBtn.addEventListener('click', async () => {
+            const ok = await requestFolderPermission();
+            if (ok) {
+              showToast('フォルダを開きました');
+              renderProfile();
+            }
+          });
+          folderActions.appendChild(unlockBtn);
+        }
+
+        const repickBtn = document.createElement('button');
+        repickBtn.type = 'button';
+        repickBtn.className = 'btn btn-soft btn-sm';
+        repickBtn.style.flex = '1';
+        repickBtn.textContent = 'フォルダを選び直す';
+        repickBtn.addEventListener('click', async () => {
+          const ok = await pickDirectoryAndSave();
+          if (ok) {
+            showToast(`「${state.settings.dirHandle.name}」に切り替えました`);
+            updatePermissionBanner();
+            renderProfile();
+          }
+        });
+        folderActions.appendChild(repickBtn);
+
+        folderCard.append(folderTitle, folderBox, folderActions);
+        stack.appendChild(folderCard);
+
+        // 4. About / Version Card (No backup/export, no API keys)
+        const aboutCard = document.createElement('div');
+        aboutCard.className = 'card';
+        const aboutTitle = document.createElement('h2');
+        aboutTitle.className = 'card-title';
+        aboutTitle.textContent = 'CheerMeについて';
+
+        const aboutRow = document.createElement('div');
+        aboutRow.className = 'about-row';
+        const appImg = document.createElement('img');
+        appImg.src = './icons/app-icon-192.png';
+        appImg.alt = 'CheerMe';
+        const aboutMeta = document.createElement('div');
+        const ver = document.createElement('div');
+        ver.style.fontWeight = '800';
+        ver.style.fontSize = '14.5px';
+        ver.textContent = `CheerMe v${APP_VERSION}`;
+        const subline = document.createElement('div');
+        subline.style.fontSize = '12.5px';
+        subline.style.color = 'var(--text-sub)';
+        subline.textContent = '褒められて、応援されて、ちょっと元気になる場所';
+        aboutMeta.append(ver, subline);
+        aboutRow.append(appImg, aboutMeta);
+
+        const privacy = document.createElement('p');
+        privacy.className = 'about-privacy';
+        privacy.textContent = '写真や動画は端末のフォルダに残したまま参照します。投稿データやメディアが外部サーバーへ送信されることはありません。';
+
+        aboutCard.append(aboutTitle, aboutRow, privacy);
+        stack.appendChild(aboutCard);
+
+        container.appendChild(stack);
+      }
+
+      /* =====================================================================
+       * 10. Composer (Post Creation: Folder Picker + Camera Capture)
+       * ===================================================================== */
+      function setComposerError(msg) {
+        const el = document.getElementById('composerError');
+        if (msg) {
+          el.textContent = msg;
+          el.classList.remove('hidden');
+        } else {
+          el.textContent = '';
+          el.classList.add('hidden');
+        }
+      }
+
+      function renderComposerTags() {
+        const editor = document.getElementById('composerTagEditor');
+        const input = document.getElementById('composerTagInput');
+        for (const chip of editor.querySelectorAll('.tag-chip-edit')) {
+          chip.remove();
+        }
+        for (const tag of state.composer.tags) {
+          const chip = document.createElement('span');
+          chip.className = 'tag-chip-edit';
+          chip.textContent = `#${tag}`;
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'tag-chip-remove';
+          rm.setAttribute('aria-label', `タグ ${tag} を削除`);
+          rm.textContent = '×';
+          rm.addEventListener('click', () => {
+            state.composer.tags = state.composer.tags.filter((t) => t !== tag);
+            renderComposerTags();
+          });
+          chip.appendChild(rm);
+          editor.insertBefore(chip, input);
+        }
+
+        // Suggestions from previously used tags
+        const suggestWrap = document.getElementById('composerTagSuggestions');
+        suggestWrap.textContent = '';
+        const usedTags = getAllUsedTags().filter((t) => !state.composer.tags.includes(t)).slice(0, 8);
+        for (const t of usedTags) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tag-suggest-btn';
+          btn.textContent = `+ #${t}`;
+          btn.addEventListener('click', () => {
+            addComposerTags(t);
+          });
+          suggestWrap.appendChild(btn);
+        }
+      }
+
+      function addComposerTags(raw) {
+        const parts = raw
+          .split(/[,、\s　#＃]+/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        for (const part of parts) {
+          if (part.length <= 24 && !state.composer.tags.includes(part) && state.composer.tags.length < 10) {
+            state.composer.tags.push(part);
+          }
+        }
+        renderComposerTags();
+      }
+
+      function updateComposerUI() {
+        const hasMedia = Boolean(state.composer.selectedFileName);
+        const inPicker = state.composer.inPicker;
+
+        document.getElementById('composerSourceStep').classList.toggle('hidden', hasMedia || inPicker);
+        document.getElementById('composerFolderPicker').classList.toggle('hidden', !inPicker);
+        document.getElementById('composerFormStep').classList.toggle('hidden', inPicker);
+        document.getElementById('composerPreviewWrap').classList.toggle('hidden', !hasMedia);
+        document.getElementById('composerSubmitBtn').disabled = !hasMedia;
+
+        if (hasMedia) {
+          document.getElementById('composerFileName').textContent = state.composer.selectedFileName;
+          const mediaBox = document.getElementById('composerPreviewMedia');
+          mediaBox.textContent = '';
+          if (state.composer.previewUrl) {
+            if (state.composer.selectedMediaType === 'video') {
+              const v = document.createElement('video');
+              v.src = state.composer.previewUrl;
+              v.controls = true;
+              v.playsInline = true;
+              v.preload = 'metadata';
+              mediaBox.appendChild(v);
+            } else {
+              const img = document.createElement('img');
+              img.src = state.composer.previewUrl;
+              img.alt = state.composer.selectedFileName;
+              mediaBox.appendChild(img);
+            }
+          }
+        }
+      }
+
+      function openComposer() {
+        revokeComposerPreviewUrl();
+        revokePickerUrls();
+        state.composer = {
+          open: true,
+          selectedFileName: null,
+          selectedMediaType: null,
+          previewUrl: null,
+          tags: [],
+          inPicker: false
+        };
+        document.getElementById('composerCaption').value = '';
+        document.getElementById('composerTagInput').value = '';
+        setComposerError('');
+        renderComposerTags();
+        updateComposerUI();
+        document.getElementById('composerOverlay').classList.remove('hidden');
+      }
+
+      async function openComposerWithFile(item) {
+        openComposer();
+        try {
+          const file = await item.handle.getFile();
+          const url = URL.createObjectURL(file);
+          state.composer.selectedFileName = item.name;
+          state.composer.selectedMediaType = item.mediaType;
+          state.composer.previewUrl = url;
+          updateComposerUI();
+        } catch (err) {
+          setComposerError('選択したファイルを読み込めませんでした。');
+        }
+      }
+
+      function closeComposer() {
+        state.composer.open = false;
+        revokeComposerPreviewUrl();
+        revokePickerUrls();
+        document.getElementById('composerOverlay').classList.add('hidden');
+      }
+
+      async function openComposerFolderPicker() {
+        setComposerError('');
+        if (state.folderPerm !== 'granted') {
+          const ok = await requestFolderPermission();
+          if (!ok) {
+            setComposerError('フォルダへのアクセス許可が必要です。');
+            return;
+          }
+        }
+
+        state.composer.inPicker = true;
+        updateComposerUI();
+
+        const gridHost = document.getElementById('composerPickerGrid');
+        revokePickerUrls();
+        gridHost.textContent = '';
+
+        const loading = document.createElement('div');
+        loading.className = 'album-empty';
+        loading.textContent = 'フォルダを読み込んでいます…';
+        gridHost.appendChild(loading);
+
+        const files = await listFolderMediaFiles();
+        state.albumFiles = files;
+        if (!state.composer.open || !state.composer.inPicker) return;
+
+        gridHost.textContent = '';
+        files.sort((a, b) => b.lastModified - a.lastModified);
+
+        if (files.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'album-empty';
+          empty.textContent = 'このフォルダ直下に選べる写真・動画がありません。';
+          gridHost.appendChild(empty);
+          return;
+        }
+
+        const fileTagsMap = getFileTagsMap();
+        const grid = document.createElement('div');
+        grid.className = 'album-grid';
+
+        for (const item of files) {
+          const tile = buildMediaTile(item, state.pickerUrls, fileTagsMap.has(item.name), async (chosen) => {
+            try {
+              const file = await chosen.handle.getFile();
+              revokeComposerPreviewUrl();
+              revokePickerUrls();
+              state.composer.selectedFileName = chosen.name;
+              state.composer.selectedMediaType = chosen.mediaType;
+              state.composer.previewUrl = URL.createObjectURL(file);
+              state.composer.inPicker = false;
+              updateComposerUI();
+            } catch (_) {
+              setComposerError('ファイルの読み込みに失敗しました。');
+            }
+          });
+          grid.appendChild(tile);
+        }
+
+        gridHost.appendChild(grid);
+      }
+
+      async function handleCameraCaptureClick() {
+        setComposerError('');
+        // Ensure write permission inside user gesture before launching camera picker
+        if (state.folderPerm !== 'granted') {
+          const ok = await requestFolderPermission();
+          if (!ok) {
+            setComposerError('カメラで撮ったファイルをフォルダへ書き出すには、フォルダの書き込み許可が必要です。');
+            return;
+          }
+        }
+        document.getElementById('cameraInput').click();
+      }
+
+      async function handleCameraFileSelected(event) {
+        const input = event.target;
+        const file = input.files && input.files[0];
+        input.value = '';
+        if (!file) return;
+
+        setComposerError('');
+        const dirHandle = state.settings && state.settings.dirHandle;
+        if (!dirHandle) {
+          setComposerError('保存先のフォルダが設定されていません。投稿を中止しました。');
+          return;
+        }
+
+        try {
+          let perm = await dirHandle.queryPermission({ mode: 'readwrite' });
+          if (perm !== 'granted') {
+            perm = await dirHandle.requestPermission({ mode: 'readwrite' });
+          }
+          state.folderPerm = perm;
+          if (perm !== 'granted') {
+            setComposerError('フォルダへの書き込み許可がないため、保存できませんでした。投稿を中止しました。');
+            return;
+          }
+
+          const mediaType = classifyMediaFile(file.name || '', file.type || '') || 'image';
+          const ext = guessExtensionForCameraFile(file);
+          const baseName = formatCameraBaseName(new Date());
+          const targetName = await findUniqueFileName(dirHandle, baseName, ext);
+
+          const fileHandle = await dirHandle.getFileHandle(targetName, { create: true });
+          const writable = await fileHandle.createWritable();
+          await writable.write(file);
+          await writable.close();
+
+          revokeComposerPreviewUrl();
+          state.composer.selectedFileName = targetName;
+          state.composer.selectedMediaType = mediaType;
+          state.composer.previewUrl = URL.createObjectURL(file);
+          state.albumFiles = []; // Refresh album next time
+          updateComposerUI();
+          showToast(`フォルダに保存しました（${targetName}）`);
+        } catch (err) {
+          // Strict rule: if folder write fails, notify and abort without storing inside app
+          revokeComposerPreviewUrl();
+          state.composer.selectedFileName = null;
+          state.composer.selectedMediaType = null;
+          updateComposerUI();
+          setComposerError('フォルダへの書き出しに失敗したため、投稿を中止しました。フォルダの空き容量や書き込み許可を確認してください。');
+        }
+      }
+
+      async function submitPost() {
+        if (!state.composer.selectedFileName) return;
+
+        // Flush any pending text in tag input
+        const tagInput = document.getElementById('composerTagInput');
+        if (tagInput.value.trim()) {
+          addComposerTags(tagInput.value);
+          tagInput.value = '';
+        }
+
+        const caption = document.getElementById('composerCaption').value.trim();
+        const tags = [...state.composer.tags];
+        const createdAt = Date.now();
+        const category = detectCategory(caption, tags);
+        const schedule = generatePostSchedule(createdAt, category);
+
+        const post = {
+          id: `p_${createdAt}_${Math.random().toString(36).slice(2, 7)}`,
+          createdAt,
+          caption,
+          tags,
+          fileName: state.composer.selectedFileName,
+          mediaType: state.composer.selectedMediaType || 'image',
+          category,
+          likeTarget: schedule.likeTarget,
+          likeCount: schedule.likeCount,
+          comments: schedule.comments
+        };
+
+        await savePost(post);
+        state.posts.unshift(post);
+
+        closeComposer();
+        switchTab('home');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('投稿しました！みんながもうすぐ見に来ます');
+      }
+
+      /* =====================================================================
+       * 11. Notification Drawer
+       * ===================================================================== */
+      async function openNotificationSheet() {
+        const overlay = document.getElementById('notifOverlay');
+        const body = document.getElementById('notifBody');
+        body.textContent = '';
+
+        const unread = getUnreadComments();
+        const unreadIds = new Set(unread.map((x) => x.comment.id));
+        const allDelivered = getAllDeliveredComments().slice(0, 30);
+
+        if (allDelivered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'album-empty';
+          empty.textContent = 'まだとどいたコメントはありません。投稿すると常連のみんなから時間差で届きます。';
+          body.appendChild(empty);
+        } else {
+          const list = document.createElement('div');
+          list.className = 'notif-list';
+
+          for (const { post, comment } of allDelivered) {
+            const ch = CHAR_MAP[comment.charId] || CHARACTERS[0];
+            const isUnread = unreadIds.has(comment.id);
+
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = `notif-item${isUnread ? ' unread' : ''}`;
+
+            item.appendChild(createCharAvatarEl(ch.id, 'avatar-sm'));
+
+            const b = document.createElement('div');
+            b.className = 'notif-body';
+
+            const head = document.createElement('div');
+            head.className = 'notif-head';
+
+            const left = document.createElement('span');
+            left.style.fontWeight = '800';
+            left.textContent = `${ch.name} からのコメント`;
+            if (isUnread) {
+              const nb = document.createElement('span');
+              nb.className = 'comment-new-badge';
+              nb.style.marginLeft = '6px';
+              nb.textContent = 'NEW';
+              left.appendChild(nb);
+            }
+
+            const tm = document.createElement('span');
+            tm.className = 'comment-time';
+            tm.textContent = formatRelativeTime(comment.scheduledAt);
+            head.append(left, tm);
+
+            const txt = document.createElement('p');
+            txt.className = 'notif-text';
+            txt.textContent = comment.text;
+
+            const ref = document.createElement('div');
+            ref.className = 'notif-post-ref';
+            ref.textContent = post.caption ? `投稿: ${post.caption}` : `投稿: ${post.fileName}`;
+
+            b.append(head, txt, ref);
+            item.appendChild(b);
+
+            item.addEventListener('click', () => {
+              closeNotificationSheet();
+              state.expandedPostIds.add(post.id);
+              switchTab('home');
+              requestAnimationFrame(() => {
+                const target = document.getElementById(`post-${post.id}`);
+                if (target) {
+                  target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+              });
+            });
+
+            list.appendChild(item);
+          }
+          body.appendChild(list);
+        }
+
+        overlay.classList.remove('hidden');
+
+        // Mark all delivered comments as seen once opened
+        await markAllDeliveredAsSeen();
+        if (state.activeTab === 'home') {
+          renderHome();
+        }
+      }
+
+      function closeNotificationSheet() {
+        document.getElementById('notifOverlay').classList.add('hidden');
+      }
+
+      /* =====================================================================
+       * 12. Tab Navigation
+       * ===================================================================== */
+      function switchTab(tabName) {
+        const prevTab = state.activeTab;
+        if (prevTab === 'album' && tabName !== 'album') {
+          // Strictly revoke Album Object URLs when leaving Album
+          revokeAlbumUrls();
+        }
+        if (prevTab === 'home' && tabName !== 'home') {
+          // User has already seen Home timeline; mark current delivered comments seen
+          markAllDeliveredAsSeen();
+        }
+
+        state.activeTab = tabName;
+
+        document.getElementById('tabHome').classList.toggle('hidden', tabName !== 'home');
+        document.getElementById('tabAlbum').classList.toggle('hidden', tabName !== 'album');
+        document.getElementById('tabProfile').classList.toggle('hidden', tabName !== 'profile');
+        document.getElementById('fabWrap').classList.toggle('hidden', tabName !== 'home');
+
+        for (const btn of document.querySelectorAll('.nav-btn')) {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        }
+
+        updatePermissionBanner();
+
+        if (tabName === 'home') {
+          renderHome();
+        } else if (tabName === 'album') {
+          renderAlbum(true);
+        } else if (tabName === 'profile') {
+          renderProfile();
+        }
+      }
+
+      /* =====================================================================
+       * 13. Bootstrap & Event Wiring
+       * ===================================================================== */
+      function enterMainApp() {
+        document.getElementById('welcomeView').classList.add('hidden');
+        document.getElementById('mainApp').classList.remove('hidden');
+        updatePermissionBanner();
+        updateNotificationBadge();
+        switchTab('home');
+
+        // Run delivery check every 1 minute while open
+        if (state.deliveryTimerId) clearInterval(state.deliveryTimerId);
+        state.deliveryTimerId = setInterval(() => {
+          runDeliveryCheck(false);
+        }, 60_000);
+      }
+
+      function bindEvents() {
+        // Welcome folder pick
+        document.getElementById('welcomePickBtn').addEventListener('click', async () => {
+          const ok = await pickDirectoryAndSave();
+          if (ok) {
+            enterMainApp();
+            showToast(`「${state.settings.dirHandle.name}」を開きました`);
+          }
+        });
+
+        // Permission banner open folder
+        document.getElementById('openFolderBtn').addEventListener('click', async () => {
+          const ok = await requestFolderPermission();
+          if (ok) {
+            revokeTimelineUrls();
+            if (state.activeTab === 'home') renderHome();
+            else if (state.activeTab === 'album') renderAlbum(true);
+            else if (state.activeTab === 'profile') renderProfile();
+            showToast('フォルダを開きました');
+          }
+        });
+
+        // Bottom tabs
+        for (const btn of document.querySelectorAll('.nav-btn')) {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        }
+
+        // FAB -> Composer
+        document.getElementById('fabComposeBtn').addEventListener('click', openComposer);
+
+        // Composer controls
+        document.getElementById('composerCloseBtn').addEventListener('click', closeComposer);
+        document.getElementById('composerOverlay').addEventListener('click', (e) => {
+          if (e.target.id === 'composerOverlay') closeComposer();
+        });
+        document.getElementById('btnPickFromFolder').addEventListener('click', openComposerFolderPicker);
+        document.getElementById('composerPickerBackBtn').addEventListener('click', () => {
+          revokePickerUrls();
+          state.composer.inPicker = false;
+          updateComposerUI();
+        });
+        document.getElementById('btnCaptureCamera').addEventListener('click', handleCameraCaptureClick);
+        document.getElementById('cameraInput').addEventListener('change', handleCameraFileSelected);
+        document.getElementById('composerChangeMediaBtn').addEventListener('click', () => {
+          revokeComposerPreviewUrl();
+          state.composer.selectedFileName = null;
+          state.composer.selectedMediaType = null;
+          setComposerError('');
+          updateComposerUI();
+        });
+        document.getElementById('composerSubmitBtn').addEventListener('click', submitPost);
+
+        // Tag input interactions
+        const tagInput = document.getElementById('composerTagInput');
+        tagInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ',' || e.key === '、') {
+            e.preventDefault();
+            if (tagInput.value.trim()) {
+              addComposerTags(tagInput.value);
+              tagInput.value = '';
+            }
+          } else if (e.key === 'Backspace' && !tagInput.value && state.composer.tags.length > 0) {
+            state.composer.tags.pop();
+            renderComposerTags();
+          }
+        });
+        tagInput.addEventListener('blur', () => {
+          if (tagInput.value.trim()) {
+            addComposerTags(tagInput.value);
+            tagInput.value = '';
+          }
+        });
+
+        // Notification bell & sheet
+        document.getElementById('notifBellBtn').addEventListener('click', openNotificationSheet);
+        document.getElementById('notifCloseBtn').addEventListener('click', closeNotificationSheet);
+        document.getElementById('notifOverlay').addEventListener('click', (e) => {
+          if (e.target.id === 'notifOverlay') closeNotificationSheet();
+        });
+
+        // Lifecycle hooks: delivery check on resume, mark seen & clean up on hide
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            runDeliveryCheck(false);
+          } else if (document.visibilityState === 'hidden' && state.activeTab === 'home') {
+            markAllDeliveredAsSeen();
+          }
+        });
+
+        window.addEventListener('beforeunload', () => {
+          revokeTimelineUrls();
+          revokeAlbumUrls();
+          revokePickerUrls();
+          revokeComposerPreviewUrl();
+        });
+      }
+
+      async function registerServiceWorker() {
+        if (!('serviceWorker' in navigator)) return;
+        try {
+          await navigator.serviceWorker.register('./sw.js');
+        } catch (_) {
+          // Ignore SW registration errors on non-secure origins or file://
+        }
+      }
+
+      async function init() {
+        registerServiceWorker();
+
+        // Check File System Access API availability (Chromium Android / PC only)
+        if (typeof window.showDirectoryPicker !== 'function') {
+          document.getElementById('unsupportedView').classList.remove('hidden');
+          return;
+        }
+
+        bindEvents();
+
+        state.settings = await getSettings();
+        state.posts = await getAllPosts();
+
+        // Process comments that became due while app was closed
+        await runDeliveryCheck(true);
+
+        if (!state.settings.dirHandle) {
+          document.getElementById('welcomeView').classList.remove('hidden');
+        } else {
+          await checkFolderPermission();
+          enterMainApp();
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
