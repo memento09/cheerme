@@ -67,4 +67,4 @@
 
 ## ライセンス
 
-<!-- 未定：決めたらここに記載 -->
+MIT License（[LICENSE](LICENSE) 参照）
