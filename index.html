@@ -1772,7 +1772,7 @@
                     <path d="M21 15l-5-5L5 21"></path>
                   </svg>
                 </span>
-                <span>フォルダから選ぶ</span>
+                <span>写真を選ぶ</span>
               </button>
               <button id="btnCaptureCamera" type="button" class="source-btn">
                 <span class="source-btn-icon" aria-hidden="true">
@@ -1784,7 +1784,8 @@
                 <span>カメラで撮る</span>
               </button>
             </div>
-            <input id="cameraInput" type="file" accept="image/*,video/*" capture="environment" class="hidden">
+            <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden">
+            <input id="photoInput" type="file" accept="image/*,video/*" class="hidden">
           </div>
 
           <!-- Folder Grid Picker inside Composer -->
@@ -3953,6 +3954,89 @@
         gridHost.appendChild(grid);
       }
 
+      async function handlePhotoPickClick() {
+        setComposerError('');
+        // Ensure write permission inside user gesture before launching the photo picker.
+        // A picked file is written into the permitted folder (unless it already
+        // exists there), so the post can reference it like any other file.
+        if (state.folderPerm !== 'granted') {
+          const ok = await requestFolderPermission();
+          if (!ok) {
+            setComposerError('選んだ写真をフォルダへ書き出すには、フォルダの書き込み許可が必要です。');
+            return;
+          }
+        }
+        document.getElementById('photoInput').click();
+      }
+
+      async function handlePhotoFileSelected(event) {
+        const input = event.target;
+        const file = input.files && input.files[0];
+        input.value = '';
+        if (!file) return;
+
+        setComposerError('');
+        const dirHandle = state.settings && state.settings.dirHandle;
+        if (!dirHandle) {
+          setComposerError('保存先のフォルダが設定されていません。投稿を中止しました。');
+          return;
+        }
+
+        try {
+          let perm = await dirHandle.queryPermission({ mode: 'readwrite' });
+          if (perm !== 'granted') {
+            perm = await dirHandle.requestPermission({ mode: 'readwrite' });
+          }
+          state.folderPerm = perm;
+          if (perm !== 'granted') {
+            setComposerError('フォルダへの書き込み許可がないため、保存できませんでした。投稿を中止しました。');
+            return;
+          }
+
+          const mediaType = classifyMediaFile(file.name || '', file.type || '') || 'image';
+          let targetName = null;
+
+          // If a file with the same name and size already exists in the folder,
+          // reference it directly instead of writing a duplicate copy.
+          if (file.name) {
+            try {
+              const existingHandle = await dirHandle.getFileHandle(file.name, { create: false });
+              const existingFile = await existingHandle.getFile();
+              if (existingFile.size === file.size) {
+                targetName = file.name;
+              }
+            } catch (_) {
+              // Not in the folder yet; fall through to writing a copy.
+            }
+          }
+
+          if (!targetName) {
+            const ext = guessExtensionForCameraFile(file);
+            const rawBase = (file.name || '').replace(/\.[^.]*$/, '');
+            const baseName = rawBase || formatCameraBaseName(new Date());
+            targetName = await findUniqueFileName(dirHandle, baseName, ext);
+            const fileHandle = await dirHandle.getFileHandle(targetName, { create: true });
+            const writable = await fileHandle.createWritable();
+            await writable.write(file);
+            await writable.close();
+            state.albumFiles = []; // Refresh album next time
+            showToast(`フォルダに保存しました（${targetName}）`);
+          }
+
+          revokeComposerPreviewUrl();
+          state.composer.selectedFileName = targetName;
+          state.composer.selectedMediaType = mediaType;
+          state.composer.previewUrl = URL.createObjectURL(file);
+          updateComposerUI();
+        } catch (err) {
+          revokeComposerPreviewUrl();
+          state.composer.selectedFileName = null;
+          state.composer.selectedMediaType = null;
+          updateComposerUI();
+          setComposerError('写真の読み込みに失敗したため、投稿を中止しました。フォルダの空き容量や書き込み許可を確認してください。');
+        }
+      }
+
       async function handleCameraCaptureClick() {
         setComposerError('');
         // Ensure write permission inside user gesture before launching camera picker
@@ -4237,7 +4321,8 @@
         document.getElementById('composerOverlay').addEventListener('click', (e) => {
           if (e.target.id === 'composerOverlay') closeComposer();
         });
-        document.getElementById('btnPickFromFolder').addEventListener('click', openComposerFolderPicker);
+        document.getElementById('btnPickFromFolder').addEventListener('click', handlePhotoPickClick);
+        document.getElementById('photoInput').addEventListener('change', handlePhotoFileSelected);
         document.getElementById('composerPickerBackBtn').addEventListener('click', () => {
           revokePickerUrls();
           state.composer.inPicker = false;
