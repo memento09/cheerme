@@ -1631,7 +1631,7 @@
             <line x1="9" y1="14" x2="15" y2="14"></line>
           </svg>
         </div>
-        <p class="unsupported-msg">このブラウザではフォルダを開けません。Android／PCのChromeで開いてください</p>
+        <p class="unsupported-msg">このブラウザではフォルダを開けません。最新のAndroid版Chrome（Chrome 132以降）またはPC版Chromeで開いてください。</p>
         <p class="unsupported-sub">CheerMeは写真や動画を外部に送信せず、端末のフォルダを直接参照して表示します。</p>
       </div>
     </section>
@@ -1770,7 +1770,7 @@
           <!-- Source Picker (when no file selected or switching) -->
           <div id="composerSourceStep">
             <div class="composer-sources">
-              <button id="btnPickFromFolder" type="button" class="source-btn">
+              <button id="btnPickPhoto" type="button" class="source-btn">
                 <span class="source-btn-icon" aria-hidden="true">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="3" width="18" height="18" rx="4"></rect>
@@ -1792,15 +1792,6 @@
             </div>
             <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden">
             <input id="photoInput" type="file" accept="image/*,video/*" class="hidden">
-          </div>
-
-          <!-- Folder Grid Picker inside Composer -->
-          <div id="composerFolderPicker" class="hidden">
-            <div class="section-head">
-              <span class="section-title" style="font-size: 14.5px;">フォルダから選ぶ</span>
-              <button id="composerPickerBackBtn" type="button" class="btn btn-soft btn-sm">戻る</button>
-            </div>
-            <div id="composerPickerGrid"></div>
           </div>
 
           <!-- Form Step -->
@@ -2307,15 +2298,13 @@
         // Object URL registries
         timelineUrls: new Map(), // fileName -> objectUrl
         albumUrls: new Set(),
-        pickerUrls: new Set(),
         // Composer state
         composer: {
           open: false,
           selectedFileName: null,
           selectedMediaType: null,
           previewUrl: null,
-          tags: [],
-          inPicker: false
+          tags: []
         }
       };
 
@@ -2331,13 +2320,6 @@
           URL.revokeObjectURL(url);
         }
         state.albumUrls.clear();
-      }
-
-      function revokePickerUrls() {
-        for (const url of state.pickerUrls) {
-          URL.revokeObjectURL(url);
-        }
-        state.pickerUrls.clear();
       }
 
       function revokeComposerPreviewUrl() {
@@ -2691,11 +2673,40 @@
             candidate = `${baseName}_${counter}.${ext}`;
             counter += 1;
           } catch (err) {
-            // NotFoundError means filename is available
-            return candidate;
+            if (err && err.name === 'NotFoundError') {
+              // NotFoundError means filename is available
+              return candidate;
+            }
+            throw err;
           }
         }
         return `${baseName}_${Date.now()}.${ext}`;
+      }
+
+      async function writeFileToDirectory(dirHandle, targetName, file) {
+        const fileHandle = await dirHandle.getFileHandle(targetName, { create: true });
+        const writable = await fileHandle.createWritable();
+        try {
+          await writable.write(file);
+          await writable.close();
+        } catch (err) {
+          await writable.abort().catch(() => {});
+          throw err;
+        }
+      }
+
+      async function ensureFolderWritePermission(dirHandle) {
+        let perm = await dirHandle.queryPermission({ mode: 'readwrite' });
+        if (perm !== 'granted') {
+          try {
+            perm = await dirHandle.requestPermission({ mode: 'readwrite' });
+          } catch (permErr) {
+            console.warn('フォルダ書き込み許可の再取得に失敗しました:', permErr);
+          }
+        }
+        state.folderPerm = perm;
+        updatePermissionBanner();
+        return perm === 'granted';
       }
 
       async function checkFolderPermission() {
@@ -2737,7 +2748,6 @@
           await saveSettings(state.settings);
           revokeTimelineUrls();
           revokeAlbumUrls();
-          revokePickerUrls();
           state.albumFiles = [];
           state.folderPerm = 'granted';
           return true;
@@ -3761,7 +3771,7 @@
       }
 
       /* =====================================================================
-       * 10. Composer (Post Creation: Folder Picker + Camera Capture)
+       * 10. Composer (Post Creation: Photo Picker + Camera Capture)
        * ===================================================================== */
       function setComposerError(msg) {
         const el = document.getElementById('composerError');
@@ -3828,11 +3838,8 @@
 
       function updateComposerUI() {
         const hasMedia = Boolean(state.composer.selectedFileName);
-        const inPicker = state.composer.inPicker;
 
-        document.getElementById('composerSourceStep').classList.toggle('hidden', hasMedia || inPicker);
-        document.getElementById('composerFolderPicker').classList.toggle('hidden', !inPicker);
-        document.getElementById('composerFormStep').classList.toggle('hidden', inPicker);
+        document.getElementById('composerSourceStep').classList.toggle('hidden', hasMedia);
         document.getElementById('composerPreviewWrap').classList.toggle('hidden', !hasMedia);
         document.getElementById('composerSubmitBtn').disabled = !hasMedia;
 
@@ -3860,14 +3867,12 @@
 
       function openComposer() {
         revokeComposerPreviewUrl();
-        revokePickerUrls();
         state.composer = {
           open: true,
           selectedFileName: null,
           selectedMediaType: null,
           previewUrl: null,
-          tags: [],
-          inPicker: false
+          tags: []
         };
         document.getElementById('composerCaption').value = '';
         document.getElementById('composerTagInput').value = '';
@@ -3887,6 +3892,7 @@
           state.composer.previewUrl = url;
           updateComposerUI();
         } catch (err) {
+          console.warn('選択したファイルの読み込みに失敗しました:', err);
           setComposerError('選択したファイルを読み込めませんでした。');
         }
       }
@@ -3894,83 +3900,21 @@
       function closeComposer() {
         state.composer.open = false;
         revokeComposerPreviewUrl();
-        revokePickerUrls();
         document.getElementById('composerOverlay').classList.add('hidden');
-      }
-
-      async function openComposerFolderPicker() {
-        setComposerError('');
-        if (state.folderPerm !== 'granted') {
-          const ok = await requestFolderPermission();
-          if (!ok) {
-            setComposerError('フォルダへのアクセス許可が必要です。');
-            return;
-          }
-        }
-
-        state.composer.inPicker = true;
-        updateComposerUI();
-
-        const gridHost = document.getElementById('composerPickerGrid');
-        revokePickerUrls();
-        gridHost.textContent = '';
-
-        const loading = document.createElement('div');
-        loading.className = 'album-empty';
-        loading.textContent = 'フォルダを読み込んでいます…';
-        gridHost.appendChild(loading);
-
-        const files = await listFolderMediaFiles();
-        state.albumFiles = files;
-        if (!state.composer.open || !state.composer.inPicker) return;
-
-        gridHost.textContent = '';
-        files.sort((a, b) => b.lastModified - a.lastModified);
-
-        if (files.length === 0) {
-          const empty = document.createElement('div');
-          empty.className = 'album-empty';
-          empty.textContent = 'このフォルダ直下に選べる写真・動画がありません。';
-          gridHost.appendChild(empty);
-          return;
-        }
-
-        const fileTagsMap = getFileTagsMap();
-        const grid = document.createElement('div');
-        grid.className = 'album-grid';
-
-        for (const item of files) {
-          const tile = buildMediaTile(item, state.pickerUrls, fileTagsMap.has(item.name), async (chosen) => {
-            try {
-              const file = await chosen.handle.getFile();
-              revokeComposerPreviewUrl();
-              revokePickerUrls();
-              state.composer.selectedFileName = chosen.name;
-              state.composer.selectedMediaType = chosen.mediaType;
-              state.composer.previewUrl = URL.createObjectURL(file);
-              state.composer.inPicker = false;
-              updateComposerUI();
-            } catch (_) {
-              setComposerError('ファイルの読み込みに失敗しました。');
-            }
-          });
-          grid.appendChild(tile);
-        }
-
-        gridHost.appendChild(grid);
       }
 
       async function handlePhotoPickClick() {
         setComposerError('');
-        // Ensure write permission inside user gesture before launching the photo picker.
-        // A picked file is written into the permitted folder (unless it already
-        // exists there), so the post can reference it like any other file.
+        // Do not call input.click() after an async permission prompt, as user
+        // activation may expire and silently block the file picker.
         if (state.folderPerm !== 'granted') {
           const ok = await requestFolderPermission();
-          if (!ok) {
-            setComposerError('選んだ写真をフォルダへ書き出すには、フォルダの書き込み許可が必要です。');
-            return;
+          if (ok) {
+            showToast('フォルダへのアクセスを許可しました。もう一度「写真を選ぶ」を押してください');
+          } else {
+            setComposerError('選んだファイルをフォルダへ保存するには、フォルダへの書き込み許可が必要です。');
           }
+          return;
         }
         document.getElementById('photoInput').click();
       }
@@ -3982,24 +3926,28 @@
         if (!file) return;
 
         setComposerError('');
+        const mediaType = classifyMediaFile(file.name || '', file.type || '');
+        if (!mediaType) {
+          setComposerError('未対応のファイル形式です。写真または動画を選択してください。');
+          showToast('未対応のファイル形式です。写真または動画を選択してください');
+          return;
+        }
+
         const dirHandle = state.settings && state.settings.dirHandle;
         if (!dirHandle) {
           setComposerError('保存先のフォルダが設定されていません。投稿を中止しました。');
+          showToast('保存先のフォルダが設定されていません');
           return;
         }
 
         try {
-          let perm = await dirHandle.queryPermission({ mode: 'readwrite' });
-          if (perm !== 'granted') {
-            perm = await dirHandle.requestPermission({ mode: 'readwrite' });
-          }
-          state.folderPerm = perm;
-          if (perm !== 'granted') {
-            setComposerError('フォルダへの書き込み許可がないため、保存できませんでした。投稿を中止しました。');
+          const hasWritePerm = await ensureFolderWritePermission(dirHandle);
+          if (!hasWritePerm) {
+            setComposerError('フォルダへの書き込み許可が切れています。もう一度ボタンを押してフォルダを許可してからやり直してください。');
+            showToast('フォルダへの書き込み許可が切れています。もう一度ボタンを押して許可してください');
             return;
           }
 
-          const mediaType = classifyMediaFile(file.name || '', file.type || '') || 'image';
           let targetName = null;
 
           // If a file with the same name and size already exists in the folder,
@@ -4011,7 +3959,10 @@
               if (existingFile.size === file.size) {
                 targetName = file.name;
               }
-            } catch (_) {
+            } catch (err) {
+              if (!err || err.name !== 'NotFoundError') {
+                throw err;
+              }
               // Not in the folder yet; fall through to writing a copy.
             }
           }
@@ -4021,10 +3972,7 @@
             const rawBase = (file.name || '').replace(/\.[^.]*$/, '');
             const baseName = rawBase || formatCameraBaseName(new Date());
             targetName = await findUniqueFileName(dirHandle, baseName, ext);
-            const fileHandle = await dirHandle.getFileHandle(targetName, { create: true });
-            const writable = await fileHandle.createWritable();
-            await writable.write(file);
-            await writable.close();
+            await writeFileToDirectory(dirHandle, targetName, file);
             state.albumFiles = []; // Refresh album next time
             showToast(`フォルダに保存しました（${targetName}）`);
           }
@@ -4035,23 +3983,28 @@
           state.composer.previewUrl = URL.createObjectURL(file);
           updateComposerUI();
         } catch (err) {
+          console.error('選択ファイルの読み込みまたはフォルダへの保存に失敗しました:', err);
           revokeComposerPreviewUrl();
           state.composer.selectedFileName = null;
           state.composer.selectedMediaType = null;
           updateComposerUI();
-          setComposerError('写真の読み込みに失敗したため、投稿を中止しました。フォルダの空き容量や書き込み許可を確認してください。');
+          setComposerError('ファイル（写真・動画）の読み込みまたはフォルダへの保存に失敗しました。フォルダの空き容量や書き込み許可を確認してください。');
+          showToast('ファイルの読み込みまたはフォルダへの保存に失敗しました');
         }
       }
 
       async function handleCameraCaptureClick() {
         setComposerError('');
-        // Ensure write permission inside user gesture before launching camera picker
+        // Do not call input.click() after an async permission prompt, as user
+        // activation may expire and silently block the camera capture dialog.
         if (state.folderPerm !== 'granted') {
           const ok = await requestFolderPermission();
-          if (!ok) {
-            setComposerError('カメラで撮ったファイルをフォルダへ書き出すには、フォルダの書き込み許可が必要です。');
-            return;
+          if (ok) {
+            showToast('フォルダへのアクセスを許可しました。もう一度「カメラで撮る」を押してください');
+          } else {
+            setComposerError('カメラで撮った写真をフォルダへ保存するには、フォルダへの書き込み許可が必要です。');
           }
+          return;
         }
         document.getElementById('cameraInput').click();
       }
@@ -4063,47 +4016,51 @@
         if (!file) return;
 
         setComposerError('');
+        // #cameraInput only accepts images (accept="image/*")
+        const mediaType = classifyMediaFile(file.name || '', file.type || '');
+        if (mediaType !== 'image') {
+          setComposerError('未対応のファイル形式です。カメラで撮影した写真を選択してください。');
+          showToast('未対応のファイル形式です。写真を選択してください');
+          return;
+        }
+
         const dirHandle = state.settings && state.settings.dirHandle;
         if (!dirHandle) {
           setComposerError('保存先のフォルダが設定されていません。投稿を中止しました。');
+          showToast('保存先のフォルダが設定されていません');
           return;
         }
 
         try {
-          let perm = await dirHandle.queryPermission({ mode: 'readwrite' });
-          if (perm !== 'granted') {
-            perm = await dirHandle.requestPermission({ mode: 'readwrite' });
-          }
-          state.folderPerm = perm;
-          if (perm !== 'granted') {
-            setComposerError('フォルダへの書き込み許可がないため、保存できませんでした。投稿を中止しました。');
+          const hasWritePerm = await ensureFolderWritePermission(dirHandle);
+          if (!hasWritePerm) {
+            setComposerError('フォルダへの書き込み許可が切れています。もう一度ボタンを押してフォルダを許可してからやり直してください。');
+            showToast('フォルダへの書き込み許可が切れています。もう一度ボタンを押して許可してください');
             return;
           }
 
-          const mediaType = classifyMediaFile(file.name || '', file.type || '') || 'image';
           const ext = guessExtensionForCameraFile(file);
           const baseName = formatCameraBaseName(new Date());
           const targetName = await findUniqueFileName(dirHandle, baseName, ext);
 
-          const fileHandle = await dirHandle.getFileHandle(targetName, { create: true });
-          const writable = await fileHandle.createWritable();
-          await writable.write(file);
-          await writable.close();
+          await writeFileToDirectory(dirHandle, targetName, file);
 
           revokeComposerPreviewUrl();
           state.composer.selectedFileName = targetName;
-          state.composer.selectedMediaType = mediaType;
+          state.composer.selectedMediaType = 'image';
           state.composer.previewUrl = URL.createObjectURL(file);
           state.albumFiles = []; // Refresh album next time
           updateComposerUI();
           showToast(`フォルダに保存しました（${targetName}）`);
         } catch (err) {
+          console.error('撮影写真のフォルダへの保存に失敗しました:', err);
           // Strict rule: if folder write fails, notify and abort without storing inside app
           revokeComposerPreviewUrl();
           state.composer.selectedFileName = null;
           state.composer.selectedMediaType = null;
           updateComposerUI();
-          setComposerError('フォルダへの書き出しに失敗したため、投稿を中止しました。フォルダの空き容量や書き込み許可を確認してください。');
+          setComposerError('撮影した写真のフォルダへの保存に失敗しました。フォルダの空き容量や書き込み許可を確認してください。');
+          showToast('撮影した写真のフォルダ保存に失敗しました');
         }
       }
 
@@ -4327,13 +4284,8 @@
         document.getElementById('composerOverlay').addEventListener('click', (e) => {
           if (e.target.id === 'composerOverlay') closeComposer();
         });
-        document.getElementById('btnPickFromFolder').addEventListener('click', handlePhotoPickClick);
+        document.getElementById('btnPickPhoto').addEventListener('click', handlePhotoPickClick);
         document.getElementById('photoInput').addEventListener('change', handlePhotoFileSelected);
-        document.getElementById('composerPickerBackBtn').addEventListener('click', () => {
-          revokePickerUrls();
-          state.composer.inPicker = false;
-          updateComposerUI();
-        });
         document.getElementById('btnCaptureCamera').addEventListener('click', handleCameraCaptureClick);
         document.getElementById('cameraInput').addEventListener('change', handleCameraFileSelected);
         document.getElementById('composerChangeMediaBtn').addEventListener('click', () => {
@@ -4385,17 +4337,23 @@
         window.addEventListener('beforeunload', () => {
           revokeTimelineUrls();
           revokeAlbumUrls();
-          revokePickerUrls();
           revokeComposerPreviewUrl();
         });
       }
 
       async function registerServiceWorker() {
         if (!('serviceWorker' in navigator)) return;
+        const hadController = Boolean(navigator.serviceWorker.controller);
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!hadController || refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
         try {
           await navigator.serviceWorker.register('./sw.js');
-        } catch (_) {
-          // Ignore SW registration errors on non-secure origins or file://
+        } catch (err) {
+          console.warn('Service Worker の登録に失敗しました:', err);
         }
       }
 
